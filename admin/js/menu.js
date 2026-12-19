@@ -64,8 +64,8 @@ async function loadRestaurants() {
         <button onclick="window.addFood('${restId}')">Add</button>
       </div>
       <div class="scan-row" style="margin:6px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <button type="button" onclick="window.scanMenu('${restId}')" style="padding:10px 14px;border:0;border-radius:10px;background:#249B55;color:#fff;font-weight:700;cursor:pointer">📷 Upload menu card</button>
-        <input type="file" id="scanfile-${restId}" accept="image/*" multiple hidden>
+        <label for="scanfile-${restId}" class="scan-btn" style="display:inline-block;padding:10px 14px;border-radius:10px;background:#249B55;color:#fff;font-weight:700;cursor:pointer">📷 Upload menu card</label>
+        <input type="file" id="scanfile-${restId}" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
         <span id="scanmsg-${restId}" style="font-size:13px;opacity:.75"></span>
       </div>
       <div id="foodlist-${restId}">
@@ -210,7 +210,7 @@ function shrinkPhoto(file) {
         c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
         return c.toDataURL("image/jpeg", q);
       };
-      let d = make(1700, 0.85);
+      let d = make(1400, 0.8);
       if (d.length > 3000000) d = make(1200, 0.6);
       URL.revokeObjectURL(url); ok(d);
     };
@@ -231,23 +231,24 @@ function scanSay(text, keep) {
   if (!keep) scanBarTimer = setTimeout(() => { scanBar.style.display = "none"; }, 6000);
 }
 
-window.scanMenu = (restId) => {
-  const inp = document.getElementById("scanfile-" + restId);
-  if (!inp) { alert("Menu scan: upload box not found. Reload the page."); return; }
-  inp.value = "";
+// The label opens the phone's photo picker (works inside the Android app, a hidden button does not).
+document.addEventListener("click", (e) => {
+  const lab = e.target && e.target.closest && e.target.closest("label.scan-btn");
+  if (!lab) return;
+  const inp = document.getElementById(lab.getAttribute("for"));
+  if (inp) inp.value = "";          // so picking the same photo twice still counts
   scanSay("Opening photo picker...");
-  let started = false;
-  const go = () => {
-    if (started) return;
-    const files = [...(inp.files || [])];
-    if (!files.length) return;
-    started = true;
-    runScan(restId, files);
-  };
-  inp.onchange = go;
-  inp.oninput = go;
-  inp.click();
-};
+}, true);
+function onPicked(e) {
+  const t = e.target;
+  if (!t || !t.id || t.id.indexOf("scanfile-") !== 0 || !t.files || !t.files.length) return;
+  const files = [...t.files], id = t.id.slice(9);
+  if (t.__busy) return;
+  t.__busy = true;
+  runScan(id, files).finally(() => { t.__busy = false; });
+}
+document.addEventListener("change", onPicked, true);
+document.addEventListener("input", onPicked, true);
 
 async function runScan(restId, files) {
   if (!files.length) return;

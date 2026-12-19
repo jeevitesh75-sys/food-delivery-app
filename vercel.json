@@ -13,5 +13,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/menuScan.js": {
+      "maxDuration": 60
+    }
+  }
 }

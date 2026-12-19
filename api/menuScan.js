@@ -88,7 +88,7 @@ module.exports = async function handler(req, res) {
     const allow = String(process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
     if (who.provider !== "password" || (allow.length && !allow.includes(String(who.email).toLowerCase()))) return res.status(403).json({ error: "Admin only" });
 
-    const deadline = Date.now() + 9200;
+    const deadline = Date.now() + 52000;
     if (process.env.GEMINI_API_KEY) {
       const out = await scanGemini(image, deadline);
       if (out.error) return res.status(502).json({ error: out.error });
