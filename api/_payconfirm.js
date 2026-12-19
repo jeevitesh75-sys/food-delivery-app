@@ -8,12 +8,40 @@ let deps = null;
 function lazy() {
   if (!deps) {
     const { db } = require("./_firebaseAdmin.js");
-    const { getAuth } = require("firebase-admin/auth");
-    deps = { db, verify: t => getAuth().verifyIdToken(t), fetch: (...a) => fetch(...a) };
+    deps = { db, verify: verifyIdToken, fetch: (...a) => fetch(...a) };
   }
   return deps;
 }
 function __set(d) { deps = d; }            // used by tests only
+
+// ---- Firebase login-token check (RS256 + Google's public certificates). Uses only Node's crypto,
+// because the firebase-admin/auth module cannot be loaded with require() on Vercel (ERR_REQUIRE_ESM).
+const crypto = require("crypto");
+const FIREBASE_PROJECT = "food-delivery-app-97300";
+let certs = { map: null, exp: 0 };
+async function googleCerts() {
+  if (certs.map && Date.now() < certs.exp) return certs.map;
+  const r = await lazy().fetch("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com");
+  const map = await r.json();
+  const m = /max-age=(\d+)/.exec((r.headers && r.headers.get && r.headers.get("cache-control")) || "");
+  certs = { map, exp: Date.now() + Math.min(Number(m ? m[1] : 3600), 21600) * 1000 };
+  return map;
+}
+async function verifyIdToken(token) {
+  const parts = String(token).split(".");
+  if (parts.length !== 3) throw Object.assign(new Error("malformed token"), { code: "bad-token" });
+  const head = JSON.parse(Buffer.from(parts[0], "base64url").toString());
+  const body = JSON.parse(Buffer.from(parts[1], "base64url").toString());
+  if (head.alg !== "RS256") throw Object.assign(new Error("bad alg"), { code: "bad-alg" });
+  const pem = (await googleCerts())[head.kid];
+  if (!pem) throw Object.assign(new Error("unknown key"), { code: "unknown-key" });
+  const ok = crypto.createVerify("RSA-SHA256").update(parts[0] + "." + parts[1]).verify(crypto.createPublicKey(pem), Buffer.from(parts[2], "base64url"));
+  if (!ok) throw Object.assign(new Error("bad signature"), { code: "bad-signature" });
+  const now = Math.floor(Date.now() / 1000);
+  if (body.aud !== FIREBASE_PROJECT || body.iss !== "https://securetoken.google.com/" + FIREBASE_PROJECT) throw Object.assign(new Error("wrong project"), { code: "wrong-project" });
+  if (!body.sub || body.exp <= now || body.iat > now + 300) throw Object.assign(new Error("expired"), { code: "expired" });
+  return { uid: body.sub };
+}
 
 let relay = { u: "", t: 0 };
 // The current PayConfirm address: the relay file (cached 20 s), else the last good one, else PAYCONFIRM_URL.
@@ -86,4 +114,4 @@ async function notify(orderId) {
   await Promise.all([post("/api/emailRestaurant", { orderId }), post("/api/pushOrder", { orderId, event: "new" })]);
 }
 
-module.exports = { SITE, lazy, __set, baseUrl, pc, amountOk, cors, settings, finalize, notify };
+module.exports = { verifyIdToken, SITE, lazy, __set, baseUrl, pc, amountOk, cors, settings, finalize, notify };
