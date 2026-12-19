@@ -6,12 +6,32 @@
 <title>Settings - Eluru Foods Admin</title>
 <meta name="theme-color" content="#249B55">
 <link rel="stylesheet" href="css/admin.css">
-
+<style>
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid rgba(128,128,128,.22)}
+.sw-row:first-of-type{border-top:0}
+.sw-row b{display:block;font-size:15px}
+.sw-row small{display:block;opacity:.65;margin-top:2px}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;border-radius:30px;background:#9aa3a0;position:relative;cursor:pointer;transition:background .2s;outline:0;border:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sw:checked{background:#249B55}
+.sw:checked::after{transform:translateX(22px)}
+.sw:disabled{opacity:.5}
+#payMsg{font-size:13px;margin-top:10px;min-height:18px}
+#payMsg.warn{color:#d9480f;font-weight:700}
+</style>
 <script src="js/shell.js" defer></script>
 </head>
 <body>
 <main class="main"><div class="content">
-<div class="page-head"><h1>Settings</h1><p>Pricing and delivery fees used by the customer app.</p></div>
+<div class="page-head"><h1>Settings</h1><p>Pricing, delivery fees and payment methods used by the customer app.</p></div>
+
+<div class="panel"><h3>Payment methods</h3>
+<p style="opacity:.7;font-size:13px;margin:0 0 6px">Changes apply to customers straight away. No need to press Save.</p>
+<label class="sw-row"><span><b>Cash on Delivery</b><small>Customer pays the rider in cash</small></span><input type="checkbox" class="sw" id="codEnabled" disabled></label>
+<label class="sw-row"><span><b>Online payment (UPI)</b><small>Paid through PayConfirm and confirmed automatically</small></span><input type="checkbox" class="sw" id="onlineEnabled" disabled></label>
+<div id="payMsg"></div>
+</div>
+
 <div class="panel"><h3>Food pricing</h3>
 <div class="form-grid">
 <div class="field"><label for="foodMarkup">Food markup (%)</label><input id="foodMarkup" inputmode="decimal"></div>

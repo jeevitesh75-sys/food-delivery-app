@@ -37,6 +37,7 @@
     document.getElementById('menuBtn').onclick = function () { document.body.classList.toggle('nav-open'); };
     document.getElementById('overlay').onclick = close;
     document.getElementById('logoutBtn').onclick = function () { if (window.logout) window.logout(); else location.href = 'login.html'; };
+    var bs = document.createElement('script'); bs.type = 'module'; bs.src = 'js/bell.js'; document.head.appendChild(bs);   // new-order bell
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();

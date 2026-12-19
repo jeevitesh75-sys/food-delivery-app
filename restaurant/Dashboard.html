@@ -215,7 +215,7 @@ onAuthStateChanged(auth, async (user) => {
 
       snap.forEach(d => {
         const o = d.data();
-        if (o.status === "Rejected" || o.status === "Delivered") return;
+        if (o.status === "Rejected" || o.status === "Delivered" || o.status === "Awaiting Payment") return;
         count++;
 
         if (!knownOrders.has(d.id) && knownOrders.size > 0) {

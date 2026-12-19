@@ -46,32 +46,22 @@ body { padding-bottom: 160px; }
   </div>
 
   <div class="sec-h">Payment Method</div>
-  <div class="glass-panel">
-    <div class="payment-option">
-      <input type="radio" name="payment" value="COD" id="codRadio" checked>
+  <div class="glass-panel" id="payPanel">
+    <div class="payment-option" id="codOpt" style="display:none">
+      <input type="radio" name="payment" value="COD" id="codRadio">
       <label for="codRadio">
         <div class="payment-label">Cash on Delivery</div>
         <div class="payment-sub">Pay when your order arrives</div>
       </label>
     </div>
-    <div class="payment-option is-unavailable">
+    <div class="payment-option" id="onlineOpt" style="display:none">
       <input type="radio" name="payment" value="Online" id="onlineRadio">
       <label for="onlineRadio">
-        <div class="payment-label">Online Payment <span class="payment-tag">Unavailable</span></div>
-        <div class="payment-sub">UPI &amp; card payments are not available right now</div>
+        <div class="payment-label">Pay online (UPI)</div>
+        <div class="payment-sub">Pay with any UPI app. Confirmed automatically</div>
       </label>
     </div>
-  </div>
-
-  <div id="paymentNotice" class="payment-notice" role="status" hidden>
-    <span class="payment-notice-icon">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
-    </span>
-    <span class="payment-notice-copy">
-      <span class="payment-notice-title">Online payments are currently unavailable</span>
-      <span class="payment-notice-text">We're working to bring UPI and card payments soon. For now, please choose <strong>Cash on Delivery</strong> — your order will be confirmed instantly.</span>
-    </span>
-    <button type="button" class="payment-notice-close" id="paymentNoticeClose" aria-label="Dismiss">&times;</button>
+    <div id="noPay" class="payment-sub" style="display:none">Ordering is paused right now. Please try again soon.</div>
   </div>
 
   <div class="sec-h">Order Items</div>
@@ -114,16 +104,6 @@ body { padding-bottom: 160px; }
       });
     }
   });
-  var paymentNotice = document.getElementById("paymentNotice");
-  document.getElementById("onlineRadio").addEventListener("change", function () {
-    document.getElementById("codRadio").checked = true;
-    paymentNotice.hidden = false;
-    document.getElementById("slide-pay-wrap").style.display = "none";
-    document.getElementById("placeBtn").style.display = "";
-  });
-  document.getElementById("paymentNoticeClose").addEventListener("click", function () {
-    paymentNotice.hidden = true;
-  });
 </script>
 
 <script type="module">
@@ -147,6 +127,8 @@ onAuthStateChanged(auth, async (user) => {
 
   let deliveryFee = 30;
   let platformFee = 3;
+  let codOn = true, onlineOn = false;   // controlled from Admin > Settings > Payment methods
+  const API = "https://www.elurufoods.shop";
 
   const settingsSnap = await getDoc(doc(db, "settings", "appConfig"));
   if (settingsSnap.exists()) {
@@ -157,6 +139,8 @@ onAuthStateChanged(auth, async (user) => {
     else if (distance <= 10) deliveryFee = s.fee7to10  || 70;
     else                     deliveryFee = s.fee10plus || 100;
     platformFee = s.platformFee || 3;
+    codOn    = s.codEnabled !== false;
+    onlineOn = s.onlineEnabled === true;
   }
 
   async function loadUser() {
@@ -194,17 +178,34 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById("total").innerText           = total;
   window.SlideConfirm?.setLabel("Slide to pay ₹" + total);
 
+  // ── show only the payment methods the admin has switched on ──
+  const $ = id => document.getElementById(id);
+  function syncBtn() {
+    const online = $("onlineRadio").checked;
+    const label = $("placeBtn").querySelector("span");
+    if (label) label.textContent = online ? "Pay ₹" + total : "Place Order";
+  }
+  $("codOpt").style.display    = codOn    ? "" : "none";
+  $("onlineOpt").style.display = onlineOn ? "" : "none";
+  $("noPay").style.display     = (codOn || onlineOn) ? "none" : "";
+  if (codOn) $("codRadio").checked = true; else if (onlineOn) $("onlineRadio").checked = true;
+  $("placeBtn").disabled = !(codOn || onlineOn);
+  document.querySelectorAll('input[name="payment"]').forEach(r => r.addEventListener("change", syncBtn));
+  syncBtn();
+
   let restaurantId = cartItems.length > 0 ? cartItems[0].restaurantId : null;
 
   window.placeOrder = async function () {
     if (cartItems.length === 0) { alert("Cart empty"); return false; }
     if (!restaurantId)          { alert("Restaurant missing"); return false; }
 
-    const payment = document.querySelector('input[name="payment"]:checked').value;
+    const picked  = document.querySelector('input[name="payment"]:checked');
+    const payment = picked ? picked.value : "";
     const btn     = document.getElementById("placeBtn");
-    if (payment !== "COD") {
-      document.getElementById("codRadio").checked = true;
-      document.getElementById("paymentNotice").hidden = false;
+    if (!payment) { alert("No payment method is available right now. Please try again soon."); return false; }
+    if ((payment === "COD" && !codOn) || (payment === "Online" && !onlineOn)) {
+      alert("This payment method is not available right now. Please pick another.");
+      location.reload();
       return false;
     }
     btn.classList.add("loading");
@@ -224,7 +225,8 @@ onAuthStateChanged(auth, async (user) => {
       let restaurantData   = {};
       if (restaurantSnap.exists()) restaurantData = restaurantSnap.data();
 
-      const orderRef = await addDoc(collection(db, "orders"), {
+      // an online order that was created but not paid yet is reused if the customer taps again
+      const orderRef = (payment === "Online" && window.__awaitingRef) ? window.__awaitingRef : await addDoc(collection(db, "orders"), {
         customerLat:      userData.lat || null,
         customerLng:      userData.lng || null,
         userId:           user.uid,
@@ -245,7 +247,8 @@ onAuthStateChanged(auth, async (user) => {
         platformFee,
         total,
         payment,
-        status:           "Pending",
+        status:           payment === "Online" ? "Awaiting Payment" : "Pending",
+        paymentStatus:    payment === "Online" ? "pending" : "cod",
         deliveryBoyId:    "",
         deliveryBoyName:  "",
         deliveryBoyPhone: "",
@@ -255,6 +258,16 @@ onAuthStateChanged(auth, async (user) => {
       localStorage.removeItem("cart");
       localStorage.removeItem("cartCoupon");
       window.dispatchEvent(new CustomEvent("cartchange"));
+
+      if (payment === "Online") {
+        window.__awaitingRef = orderRef;
+        const idToken = await user.getIdToken();
+        const pr = await fetch(API + "/api/payStart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: orderRef.id, idToken }) });
+        const pj = await pr.json().catch(() => ({}));
+        if (!pr.ok || !pj.payUrl) throw new Error(pj.error || "Could not start the payment. Tap Pay again.");
+        window.location.href = pj.payUrl;     // PayConfirm page; it sends the customer back to pay-return.html
+        return true;
+      }
 
 fetch("https://www.elurufoods.shop/api/emailRestaurant", {
   method: "POST",

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment · Eluru Foods</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center}
+.box{max-width:360px;width:100%}
+.ring{width:54px;height:54px;border-radius:50%;border:5px solid rgba(128,128,128,.25);border-top-color:#249B55;margin:0 auto 18px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+h2{margin:0 0 8px;font-size:21px}
+p{margin:0 0 18px;opacity:.75;font-size:14px;line-height:1.5}
+a.btn,button.btn{display:inline-block;border:0;border-radius:12px;padding:13px 22px;background:#249B55;color:#fff;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="box" id="box"><div class="ring"></div><h2>Checking your payment…</h2><p>This takes a few seconds. Please don't close this page.</p></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app = initializeApp({ apiKey: "AIzaSyD_AhACSdb6ddlmNWU3UNKxUSBj-0pSIA8", authDomain: "food-delivery-app-97300.firebaseapp.com", projectId: "food-delivery-app-97300" });
+const auth = getAuth(app), API = "https://www.elurufoods.shop";
+const id = new URLSearchParams(location.search).get("o");
+const box = document.getElementById("box");
+const show = (h, t, extra) => { box.innerHTML = '<h2>' + h + '</h2><p>' + t + '</p>' + (extra || ""); };
+if (!id) { show("Nothing to check", "This link has no order in it.", '<a class="btn" href="tracking.html">My orders</a>'); }
+else onAuthStateChanged(auth, (user) => {
+  if (!user) { location.href = "login.html"; return; }
+  let tries = 0, stopped = false;
+  async function check() {
+    if (stopped) return;
+    tries++;
+    try {
+      const r = await fetch(API + "/api/payCheck", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: id }) });
+      const j = await r.json();
+      if (j.paid) { stopped = true; show("Payment received ✅", "Your order has been sent to the restaurant.", '<a class="btn" href="tracking.html">Track my order</a>'); setTimeout(() => location.href = "tracking.html", 1800); return; }
+    } catch (e) {}
+    if (tries >= 40) {   // about 2 minutes
+      stopped = true;
+      show("Payment not confirmed yet", "If you already paid, it can take a minute. Your order will be sent to the restaurant as soon as the payment is seen. If you did not pay, you can try again.",
+        '<button class="btn" id="retry">Pay again</button><p style="margin-top:14px"><a href="tracking.html">My orders</a></p>');
+      document.getElementById("retry").onclick = pay;
+      return;
+    }
+    setTimeout(check, 3000);
+  }
+  async function pay() {
+    show("Opening payment…", "One moment.");
+    try {
+      const r = await fetch(API + "/api/payStart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: id, idToken: await user.getIdToken() }) });
+      const j = await r.json();
+      if (!r.ok || !j.payUrl) throw new Error(j.error || "Could not start the payment");
+      location.href = j.payUrl;
+    } catch (e) { show("Could not start payment", e.message, '<button class="btn" id="retry">Try again</button>'); document.getElementById("retry").onclick = pay; }
+  }
+  check();
+});
+</script>
+</body>
+</html>

@@ -28,7 +28,7 @@ async function loadOrders(){
   const todayDate = new Date().toDateString();
 
   const pill = (st)=>{
-    const c = st==="Delivered" ? "green" : (st==="Rejected" ? "red" : (st==="Pending" ? "orange" : "blue"));
+    const c = st==="Delivered" ? "green" : (st==="Rejected" ? "red" : ((st==="Pending"||st==="Awaiting Payment") ? "orange" : "blue"));
     return `<span class="pill ${c}">${st || "-"}</span>`;
   };
 
@@ -50,6 +50,7 @@ async function loadOrders(){
           <div>
             <div class="item-title">${o.customerName || "-"}</div>
             <div class="item-sub">${o.restaurantName || "-"}</div>
+            <div class="item-sub">${o.payment === "Online" ? "Online \u00b7 " + (o.paymentStatus === "paid" ? "Paid" : "Awaiting payment") : "Cash on delivery"}</div>
           </div>
           ${pill(o.status)}
         </div>
