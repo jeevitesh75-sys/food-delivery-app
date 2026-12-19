@@ -276,7 +276,7 @@ onAuthStateChanged(auth, async (user) => {
   
  
 
-  if (typeof OneSignal !== "undefined" && Notification.permission === "granted") {
+  if (typeof OneSignal !== "undefined" && typeof Notification !== "undefined" && Notification.permission === "granted") {
     OneSignal.login(user.uid);
     OneSignal.User.addTag("role", "delivery_partner");
     document.getElementById("notif-prompt").style.display = "none";

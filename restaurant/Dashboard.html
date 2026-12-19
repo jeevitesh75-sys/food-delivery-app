@@ -222,14 +222,14 @@ onAuthStateChanged(auth, async (user) => {
           const items = (o.items||[]).map(i=>`${i.name} x${i.qty}`).join(", ");
           showBanner(`🔔 New Order! ₹${o.total} from ${o.customerName||"Customer"}`,"green");
           playChime();
-          if (Notification.permission === "granted") {
-            new Notification("🍔 New Order!", {
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") {   // the Android app has no Notification API
+            try { new Notification("🍔 New Order!", {
               body: `₹${o.total} • ${items}`,
               icon: "/restaurant/icons/restaurant-192.png",
               tag:  "order-" + d.id,
               renotify: true,
               requireInteraction: true
-            });
+            }); } catch (e) {}
           }
         }
         knownOrders.add(d.id);
