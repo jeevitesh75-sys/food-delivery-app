@@ -45,11 +45,11 @@ async function verifyIdToken(token) {
 
 let relay = { u: "", t: 0 };
 // The current PayConfirm address: the relay file (cached 20 s), else the last good one, else PAYCONFIRM_URL.
-async function baseUrl() {
+async function baseUrl(force) {
   const fixed = trim(process.env.PAYCONFIRM_URL);
   const file = (process.env.PAYCONFIRM_LINK_URL || "").trim();
   if (!file) return fixed;
-  if (relay.u && Date.now() - relay.t < 20000) return relay.u;
+  if (!force && relay.u && Date.now() - relay.t < 10000) return relay.u;
   try {
     const r = await lazy().fetch(file + (file.includes("?") ? "&" : "?") + "t=" + Date.now(), { headers: { "Cache-Control": "no-cache" } });
     const j = await r.json();
@@ -59,16 +59,24 @@ async function baseUrl() {
   return relay.u || fixed;
 }
 
-async function pc(method, path, body) {
-  const base = await baseUrl();
+// Talks to PayConfirm. If the link is dead (no answer, or a non-JSON page such as Cloudflare's "tunnel not found"),
+// it re-reads the relay file at once and tries again, so a restarted tunnel works without any waiting or reload.
+async function pc(method, path, body, retried) {
+  const useRelay = !!(process.env.PAYCONFIRM_LINK_URL || "").trim();
+  const base = await baseUrl(!!retried);
   if (!base || !process.env.PAYCONFIRM_API_KEY) throw Object.assign(new Error("Online payment is not set up yet"), { code: 503 });
-  const r = await lazy().fetch(base + path, {
-    method,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.PAYCONFIRM_API_KEY },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  let d = {}; try { d = await r.json(); } catch (e) {}
-  return { ok: r.ok, status: r.status, data: d };
+  let r = null, d = null;
+  try {
+    r = await lazy().fetch(base + path, {
+      method,
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.PAYCONFIRM_API_KEY },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    try { d = await r.json(); } catch (e) { d = null; }
+  } catch (e) { r = null; }
+  const dead = !r || d === null || r.status === 502 || r.status === 503 || r.status === 504 || r.status >= 520;
+  if (dead && useRelay && !retried) { relay = { u: "", t: 0 }; return pc(method, path, body, true); }
+  return { ok: !!r && r.ok && d !== null, status: r ? r.status : 0, data: d || {} };
 }
 
 const paise = v => Math.round(parseFloat(v) * 100);
