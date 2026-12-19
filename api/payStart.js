@@ -10,7 +10,11 @@ module.exports = async function handler(req, res) {
   if (!orderId || !idToken) return res.status(400).json({ error: "Missing orderId or idToken" });
   try {
     let uid;
-    try { uid = (await P.lazy().verify(String(idToken))).uid; } catch (e) { return res.status(401).json({ error: "Please log in again" }); }
+    try { uid = (await P.lazy().verify(String(idToken))).uid; } catch (e) {
+      console.error("payStart token check failed:", e && (e.code || e.message));
+      const why = String((e && (e.code || e.message)) || "unknown").slice(0, 90);
+      return res.status(401).json({ error: "Please log in again (" + why + ")" });
+    }
 
     const cfg = await P.settings();
     if (cfg.onlineEnabled !== true) return res.status(403).json({ error: "Online payment is turned off right now" });
