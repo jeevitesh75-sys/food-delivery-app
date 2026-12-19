@@ -40,7 +40,7 @@ async function verifyIdToken(token) {
   const now = Math.floor(Date.now() / 1000);
   if (body.aud !== FIREBASE_PROJECT || body.iss !== "https://securetoken.google.com/" + FIREBASE_PROJECT) throw Object.assign(new Error("wrong project"), { code: "wrong-project" });
   if (!body.sub || body.exp <= now || body.iat > now + 300) throw Object.assign(new Error("expired"), { code: "expired" });
-  return { uid: body.sub };
+  return { uid: body.sub, email: body.email || "", provider: (body.firebase && body.firebase.sign_in_provider) || "" };
 }
 
 let relay = { u: "", t: 0 };

@@ -63,6 +63,11 @@ async function loadRestaurants() {
         <input id="fimg-${restId}" placeholder="Image URL">
         <button onclick="window.addFood('${restId}')">Add</button>
       </div>
+      <div class="scan-row" style="margin:6px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button type="button" onclick="window.scanMenu('${restId}')" style="padding:10px 14px;border:0;border-radius:10px;background:#249B55;color:#fff;font-weight:700;cursor:pointer">📷 Upload menu card</button>
+        <input type="file" id="scanfile-${restId}" accept="image/*" multiple hidden>
+        <span id="scanmsg-${restId}" style="font-size:13px;opacity:.75"></span>
+      </div>
       <div id="foodlist-${restId}">
         <div class="loading-state">Loading menu...</div>
       </div>
@@ -191,3 +196,106 @@ window.saveEdit = async () => {
   });
   window.closeEdit();
 };
+
+// ── MENU CARD SCAN: upload photo(s) of a menu card, check the items, add them all ──
+const SCAN_API = "https://www.elurufoods.shop";
+
+function shrinkPhoto(file) {
+  return new Promise((ok, bad) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const make = (max, q) => {
+        const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        return c.toDataURL("image/jpeg", q);
+      };
+      let d = make(1700, 0.85);
+      if (d.length > 3000000) d = make(1200, 0.6);
+      URL.revokeObjectURL(url); ok(d);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); bad(new Error("Could not read that photo")); };
+    im.src = url;
+  });
+}
+
+window.scanMenu = (restId) => {
+  const inp = document.getElementById("scanfile-" + restId);
+  inp.value = "";
+  inp.onchange = () => runScan(restId, [...inp.files]);
+  inp.click();
+};
+
+async function runScan(restId, files) {
+  if (!files.length) return;
+  const msg = document.getElementById("scanmsg-" + restId), all = [];
+  try {
+    for (let i = 0; i < files.length; i++) {
+      msg.textContent = "Reading photo " + (i + 1) + " of " + files.length + "... (about 10 seconds)";
+      const image = await shrinkPhoto(files[i]);
+      const r = await fetch(SCAN_API + "/api/menuScan", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image, idToken: await auth.currentUser.getIdToken() })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Scan failed");
+      all.push(...j.items);
+    }
+    msg.textContent = "";
+    if (!all.length) { alert("No items found. Try a clearer, straight photo of the menu."); return; }
+    await reviewScan(restId, all);
+  } catch (e) {
+    msg.textContent = "";
+    alert("Menu scan: " + e.message);
+  }
+}
+
+async function reviewScan(restId, items) {
+  const have = new Set((await getDocs(query(collection(db, "menu"), where("restaurantId", "==", restId))))
+    .docs.map(d => String(d.data().name || "").trim().toLowerCase()));
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+  const card = document.createElement("div");
+  card.style.cssText = "background:#fff;color:#111;width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;font-family:system-ui,sans-serif";
+  const head = document.createElement("div");
+  head.style.cssText = "padding:16px 16px 8px;font-weight:800;font-size:17px";
+  head.textContent = "Check the items before adding";
+  const hint = document.createElement("div");
+  hint.style.cssText = "padding:0 16px 8px;font-size:12.5px;opacity:.7";
+  hint.textContent = "Fix any wrong name or price. Untick what you do not want. Items already in this menu are unticked.";
+  const list = document.createElement("div");
+  list.style.cssText = "overflow:auto;padding:0 12px;flex:1";
+  const rows = [];
+  items.forEach(it => {
+    const dup = have.has(it.name.trim().toLowerCase());
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #e6e6e6";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !dup; cb.style.cssText = "width:20px;height:20px;flex:none";
+    const nm = document.createElement("input"); nm.value = it.name; nm.style.cssText = "flex:1;min-width:0;padding:8px;border:1px solid #ccc;border-radius:8px;font-size:14px";
+    const pr = document.createElement("input"); pr.type = "number"; pr.value = it.price; pr.style.cssText = "width:78px;padding:8px;border:1px solid #ccc;border-radius:8px;font-size:14px";
+    row.append(cb, nm, pr);
+    if (dup) { const t = document.createElement("span"); t.textContent = "in menu"; t.style.cssText = "font-size:11px;color:#b45309;flex:none"; row.append(t); }
+    cb.onchange = count;
+    list.append(row); rows.push({ cb, nm, pr });
+  });
+  const foot = document.createElement("div");
+  foot.style.cssText = "display:flex;gap:10px;padding:12px 16px;border-top:1px solid #e6e6e6";
+  const cancel = document.createElement("button"); cancel.textContent = "Cancel";
+  cancel.style.cssText = "flex:1;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff;font-weight:700";
+  const add = document.createElement("button");
+  add.style.cssText = "flex:2;padding:12px;border:0;border-radius:10px;background:#249B55;color:#fff;font-weight:800";
+  function count() { const n = rows.filter(r => r.cb.checked).length; add.textContent = "Add " + n + " items"; add.disabled = !n; add.style.opacity = n ? 1 : .5; }
+  cancel.onclick = () => box.remove();
+  add.onclick = async () => {
+    const pick = rows.filter(r => r.cb.checked).map(r => ({ name: r.nm.value.trim(), price: Number(r.pr.value) })).filter(x => x.name && x.price > 0);
+    if (!pick.length) return;
+    add.disabled = true; add.textContent = "Adding...";
+    try {
+      for (const x of pick) await addDoc(collection(db, "menu"), { name: x.name, price: x.price, image: "", restaurantId: restId, enabled: true });
+      box.remove(); alert(pick.length + " items added to the menu.");
+    } catch (e) { add.disabled = false; count(); alert("Could not add: " + e.message); }
+  };
+  foot.append(cancel, add);
+  card.append(head, hint, list, foot); box.append(card); document.body.append(box);
+  count();
+}

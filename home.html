@@ -343,7 +343,10 @@ onAuthStateChanged(auth, async (user) => {
     bannerTimer = setInterval(() => {
       const children = [...bannerTrack.children];
       const next = (activeBannerIndex() + 1) % children.length;
-      children[next].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      // move only the banner strip. scrollIntoView would also scroll the whole page back up.
+      const tr = bannerTrack.getBoundingClientRect(), cr = children[next].getBoundingClientRect();
+      const left = bannerTrack.scrollLeft + (cr.left - tr.left) - (bannerTrack.clientWidth - cr.width) / 2;
+      bannerTrack.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
     }, 5000);
   }
 
