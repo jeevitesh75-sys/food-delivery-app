@@ -219,33 +219,60 @@ function shrinkPhoto(file) {
   });
 }
 
+let scanBar = null, scanBarTimer = null;
+function scanSay(text, keep) {
+  if (!scanBar) {
+    scanBar = document.createElement("div");
+    scanBar.style.cssText = "position:fixed;left:12px;right:12px;bottom:84px;z-index:100001;background:#111;color:#fff;border-radius:12px;padding:12px 14px;font:600 14px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)";
+    document.body.appendChild(scanBar);
+  }
+  scanBar.textContent = text; scanBar.style.display = "block";
+  clearTimeout(scanBarTimer);
+  if (!keep) scanBarTimer = setTimeout(() => { scanBar.style.display = "none"; }, 6000);
+}
+
 window.scanMenu = (restId) => {
   const inp = document.getElementById("scanfile-" + restId);
+  if (!inp) { alert("Menu scan: upload box not found. Reload the page."); return; }
   inp.value = "";
-  inp.onchange = () => runScan(restId, [...inp.files]);
+  scanSay("Opening photo picker...");
+  let started = false;
+  const go = () => {
+    if (started) return;
+    const files = [...(inp.files || [])];
+    if (!files.length) return;
+    started = true;
+    runScan(restId, files);
+  };
+  inp.onchange = go;
+  inp.oninput = go;
   inp.click();
 };
 
 async function runScan(restId, files) {
   if (!files.length) return;
-  const msg = document.getElementById("scanmsg-" + restId), all = [];
+  const msg = document.getElementById("scanmsg-" + restId) || { textContent: "" }, all = [];
   try {
     for (let i = 0; i < files.length; i++) {
       msg.textContent = "Reading photo " + (i + 1) + " of " + files.length + "... (about 10 seconds)";
+      scanSay("Photo " + (i + 1) + " of " + files.length + " selected. Preparing it...", true);
       const image = await shrinkPhoto(files[i]);
+      scanSay("Sending photo " + (i + 1) + " to the scanner. Wait about 10 seconds...", true);
       const r = await fetch(SCAN_API + "/api/menuScan", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image, idToken: await auth.currentUser.getIdToken() })
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || "Scan failed");
+      if (!r.ok) throw new Error((j.error || "Scan failed") + " (code " + r.status + ")");
       all.push(...j.items);
     }
     msg.textContent = "";
-    if (!all.length) { alert("No items found. Try a clearer, straight photo of the menu."); return; }
+    if (!all.length) { scanSay("No items found. Try a clearer, straight photo of the menu."); alert("No items found. Try a clearer, straight photo of the menu."); return; }
+    scanSay("Found " + all.length + " items. Opening the list...");
     await reviewScan(restId, all);
   } catch (e) {
     msg.textContent = "";
+    scanSay("Menu scan failed: " + e.message);
     alert("Menu scan: " + e.message);
   }
 }
