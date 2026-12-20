@@ -51,7 +51,7 @@ async function scanGemini(image, deadline) {
     } finally { clearTimeout(timer); }
   };
   const msgOf = j => String((j && j.error && (j.error.message || j.error)) || "").slice(0, 180);
-  let model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  let model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   let { r, j } = await call(model, true);
   if (!r.ok && (r.status === 400 || r.status === 404) && !/API key/i.test(msgOf(j))) {
     // old model name, or this model has no thinking switch: find a current flash model and retry plainly
@@ -60,7 +60,7 @@ async function scanGemini(image, deadline) {
       const l = await P.lazy().fetch(`${base}/models?pageSize=100`, { headers: { "x-goog-api-key": KEY } });
       const lj = await l.json();
       const names = (lj.models || []).filter(x => (x.supportedGenerationMethods || []).includes("generateContent")).map(x => String(x.name).replace(/^models\//, ""));
-      alt = names.find(n => /flash/i.test(n) && !/(lite|image|tts|live|audio|thinking|preview|exp)/i.test(n)) || names.find(n => /flash/i.test(n)) || null;
+      alt = names.find(n => /flash-lite/i.test(n) && !/(image|tts|live|audio|preview|exp)/i.test(n)) || names.find(n => /flash/i.test(n) && !/(lite|image|tts|live|audio|thinking|preview|exp)/i.test(n)) || names.find(n => /flash/i.test(n)) || null;
     } catch (e) {}
     ({ r, j } = await call(alt || model, false));
   }
