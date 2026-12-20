@@ -17,6 +17,9 @@
   "functions": {
     "api/menuScan.js": {
       "maxDuration": 60
+    },
+    "api/imageSearch.js": {
+      "maxDuration": 60
     }
   }
 }

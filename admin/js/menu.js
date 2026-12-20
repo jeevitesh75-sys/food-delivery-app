@@ -66,6 +66,7 @@ async function loadRestaurants() {
       <div class="scan-row" style="margin:6px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <label for="scanfile-${restId}" class="scan-btn" style="display:inline-block;padding:10px 14px;border-radius:10px;background:#249B55;color:#fff;font-weight:700;cursor:pointer">📷 Upload menu card</label>
         <input type="file" id="scanfile-${restId}" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
+        <button type="button" data-imgfill="${restId}" style="padding:10px 14px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:700">🖼 Auto-fill images</button>
         <span id="scanmsg-${restId}" style="font-size:13px;opacity:.75"></span>
       </div>
       <div id="foodlist-${restId}">
@@ -290,21 +291,22 @@ async function reviewScan(restId, items) {
   head.textContent = "Check the items before adding";
   const hint = document.createElement("div");
   hint.style.cssText = "padding:0 16px 8px;font-size:12.5px;opacity:.7";
-  hint.textContent = "Fix any wrong name or price. Untick what you do not want. Items already in this menu are unticked.";
+  hint.textContent = "Fix any wrong name or price. Paste an image link under a dish if you have one. Untick what you do not want. Items already in this menu are unticked.";
   const list = document.createElement("div");
   list.style.cssText = "overflow:auto;padding:0 12px;flex:1";
   const rows = [];
   items.forEach(it => {
     const dup = have.has(it.name.trim().toLowerCase());
     const row = document.createElement("div");
-    row.style.cssText = "display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #e6e6e6";
+    row.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #e6e6e6";
     const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !dup; cb.style.cssText = "width:20px;height:20px;flex:none";
     const nm = document.createElement("input"); nm.value = it.name; nm.style.cssText = "flex:1;min-width:0;padding:8px;border:1px solid #ccc;border-radius:8px;font-size:14px";
     const pr = document.createElement("input"); pr.type = "number"; pr.value = it.price; pr.style.cssText = "width:78px;padding:8px;border:1px solid #ccc;border-radius:8px;font-size:14px";
+    const im = document.createElement("input"); im.type = "url"; im.placeholder = "Image link (optional)"; im.value = it.image || ""; im.style.cssText = "flex:1 1 100%;margin-left:28px;padding:7px;border:1px solid #ddd;border-radius:8px;font-size:12.5px";
     row.append(cb, nm, pr);
     if (dup) { const t = document.createElement("span"); t.textContent = "in menu"; t.style.cssText = "font-size:11px;color:#b45309;flex:none"; row.append(t); }
     cb.onchange = count;
-    list.append(row); rows.push({ cb, nm, pr });
+    row.append(im); list.append(row); rows.push({ cb, nm, pr, im });
   });
   const foot = document.createElement("div");
   foot.style.cssText = "display:flex;gap:10px;padding:12px 16px;border-top:1px solid #e6e6e6";
@@ -315,15 +317,85 @@ async function reviewScan(restId, items) {
   function count() { const n = rows.filter(r => r.cb.checked).length; add.textContent = "Add " + n + " items"; add.disabled = !n; add.style.opacity = n ? 1 : .5; }
   cancel.onclick = () => box.remove();
   add.onclick = async () => {
-    const pick = rows.filter(r => r.cb.checked).map(r => ({ name: r.nm.value.trim(), price: Number(r.pr.value) })).filter(x => x.name && x.price > 0);
+    const pick = rows.filter(r => r.cb.checked).map(r => ({ name: r.nm.value.trim(), price: Number(r.pr.value), image: r.im.value.trim() })).filter(x => x.name && x.price > 0);
     if (!pick.length) return;
     add.disabled = true; add.textContent = "Adding...";
-    try {
-      for (const x of pick) await addDoc(collection(db, "menu"), { name: x.name, price: x.price, image: "", restaurantId: restId, enabled: true });
-      box.remove(); alert(pick.length + " items added to the menu.");
-    } catch (e) { add.disabled = false; count(); alert("Could not add: " + e.message); }
+    let ok = 0, bad = 0, last = "";
+    for (const x of pick) {
+      let done = false;
+      for (let t = 0; t < 3 && !done; t++) {
+        try { await addDoc(collection(db, "menu"), { name: x.name, price: x.price, image: /^https?:\/\//i.test(x.image) ? x.image : "", restaurantId: restId, enabled: true }); done = true; ok++; }
+        catch (e) { last = e.message; await new Promise(r => setTimeout(r, 400)); }
+      }
+      if (!done) bad++;
+      add.textContent = "Adding " + (ok + bad) + "/" + pick.length;
+    }
+    box.remove();
+    alert(ok + " items added to the menu." + (bad ? " " + bad + " failed (" + last + "). Scan again to add the rest; items already added are unticked." : ""));
   };
   foot.append(cancel, add);
   card.append(head, hint, list, foot); box.append(card); document.body.append(box);
   count();
+}
+
+
+// ── AUTO-FILL IMAGE LINKS (links only, nothing is stored) ──
+document.addEventListener("click", (e) => {
+  const b = e.target && e.target.closest && e.target.closest("[data-imgfill]");
+  if (b && !b.__busy) { b.__busy = true; autoFillImages(b.getAttribute("data-imgfill")).finally(() => { b.__busy = false; }); }
+});
+async function autoFillImages(restId) {
+  try {
+    const snap = await getDocs(query(collection(db, "menu"), where("restaurantId", "==", restId)));
+    const todo = snap.docs.filter(d => !String(d.data().image || "").trim()).map(d => ({ id: d.id, name: String(d.data().name || "") }));
+    if (!todo.length) return alert("Every item in this menu already has an image.");
+    const found = [];
+    for (let i = 0; i < todo.length; i += 12) {
+      const chunk = todo.slice(i, i + 12);
+      scanSay("Finding photos " + Math.min(i + 12, todo.length) + " of " + todo.length + "...", true);
+      const r = await fetch(SCAN_API + "/api/imageSearch", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ names: chunk.map(x => x.name), idToken: await auth.currentUser.getIdToken() })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error((j.error || "Search failed") + " (code " + r.status + ")");
+      chunk.forEach((x, k) => { const u = j.results && j.results[k] && j.results[k].url; if (u) found.push({ id: x.id, name: x.name, url: u }); });
+    }
+    scanSay("Found " + found.length + " of " + todo.length + " photos.");
+    if (!found.length) return alert("No photos found.");
+    reviewImages(found);
+  } catch (e) { scanSay("Auto-fill failed: " + e.message); alert("Auto-fill images: " + e.message); }
+}
+function reviewImages(found) {
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+  const card = document.createElement("div");
+  card.style.cssText = "background:#fff;color:#111;width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;font-family:system-ui,sans-serif";
+  const head = document.createElement("div"); head.style.cssText = "padding:16px 16px 8px;font-weight:800;font-size:17px"; head.textContent = "Check the photos";
+  const hint = document.createElement("div"); hint.style.cssText = "padding:0 16px 8px;font-size:12.5px;opacity:.7"; hint.textContent = "Untick any photo that does not match the dish. Unticked items stay without an image.";
+  const list = document.createElement("div"); list.style.cssText = "overflow:auto;padding:0 12px;flex:1";
+  const rows = [];
+  found.forEach(f => {
+    const row = document.createElement("label");
+    row.style.cssText = "display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #e6e6e6";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true; cb.style.cssText = "width:20px;height:20px;flex:none";
+    const im = document.createElement("img"); im.src = f.url; im.loading = "lazy"; im.style.cssText = "width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:#eee";
+    const t = document.createElement("span"); t.textContent = f.name; t.style.cssText = "flex:1;font-size:14px;font-weight:600";
+    row.append(cb, im, t); cb.onchange = count; list.append(row); rows.push({ cb, f });
+  });
+  const foot = document.createElement("div"); foot.style.cssText = "display:flex;gap:10px;padding:12px 16px;border-top:1px solid #e6e6e6";
+  const cancel = document.createElement("button"); cancel.textContent = "Cancel"; cancel.style.cssText = "flex:1;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff;font-weight:700";
+  const save = document.createElement("button"); save.style.cssText = "flex:2;padding:12px;border:0;border-radius:10px;background:#249B55;color:#fff;font-weight:800";
+  function count() { const n = rows.filter(r => r.cb.checked).length; save.textContent = "Save " + n + " photos"; save.disabled = !n; save.style.opacity = n ? 1 : .5; }
+  cancel.onclick = () => box.remove();
+  save.onclick = async () => {
+    const pick = rows.filter(r => r.cb.checked).map(r => r.f); let ok = 0, bad = 0;
+    save.disabled = true;
+    for (const f of pick) {
+      try { await updateDoc(doc(db, "menu", f.id), { image: f.url }); ok++; } catch (e) { bad++; }
+      save.textContent = "Saving " + (ok + bad) + "/" + pick.length;
+    }
+    box.remove(); alert(ok + " photos saved." + (bad ? " " + bad + " failed. Run Auto-fill again for the rest." : ""));
+  };
+  foot.append(cancel, save); card.append(head, hint, list, foot); box.append(card); document.body.append(box); count();
 }
