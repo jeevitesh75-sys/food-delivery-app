@@ -349,20 +349,33 @@ async function autoFillImages(restId) {
     const snap = await getDocs(query(collection(db, "menu"), where("restaurantId", "==", restId)));
     const todo = snap.docs.filter(d => !String(d.data().image || "").trim()).map(d => ({ id: d.id, name: String(d.data().name || "") }));
     if (!todo.length) return alert("Every item in this menu already has an image.");
-    const found = [];
-    for (let i = 0; i < todo.length; i += 12) {
+    const found = []; let stopped = "";
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    for (let i = 0; i < todo.length && !stopped; i += 12) {
       const chunk = todo.slice(i, i + 12);
-      scanSay("Finding photos " + Math.min(i + 12, todo.length) + " of " + todo.length + "...", true);
-      const r = await fetch(SCAN_API + "/api/imageSearch", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ names: chunk.map(x => x.name), idToken: await auth.currentUser.getIdToken() })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error((j.error || "Search failed") + " (code " + r.status + ")");
-      chunk.forEach((x, k) => { const u = j.results && j.results[k] && j.results[k].url; if (u) found.push({ id: x.id, name: x.name, url: u }); });
+      for (let tryNo = 0; tryNo < 2; tryNo++) {
+        scanSay("Finding photos " + Math.min(i + 12, todo.length) + " of " + todo.length + "... (found " + found.length + ")", true);
+        let r, j;
+        try {
+          r = await fetch(SCAN_API + "/api/imageSearch", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ names: chunk.map(x => x.name), idToken: await auth.currentUser.getIdToken() })
+          });
+          j = await r.json().catch(() => ({}));
+        } catch (e) { stopped = e.message; break; }
+        if (r.ok) {
+          chunk.forEach((x, k) => { const u = j.results && j.results[k] && j.results[k].url; if (u) found.push({ id: x.id, name: x.name, url: u }); });
+          stopped = ""; break;
+        }
+        stopped = (j.error || "Search failed") + " (code " + r.status + ")";
+        if (/limit/i.test(stopped) && tryNo === 0) { scanSay("Pixabay asked to slow down. Waiting 60 seconds...", true); await wait(60000); stopped = ""; continue; }
+        break;
+      }
+      if (!stopped) await wait(8000);
     }
     scanSay("Found " + found.length + " of " + todo.length + " photos.");
-    if (!found.length) return alert("No photos found.");
+    if (!found.length) return alert(stopped ? "Auto-fill images: " + stopped : "No photos found.");
+    if (stopped) alert("Stopped early: " + stopped + ". You can save the " + found.length + " photos found so far, then tap Auto-fill again for the rest.");
     reviewImages(found);
   } catch (e) { scanSay("Auto-fill failed: " + e.message); alert("Auto-fill images: " + e.message); }
 }
