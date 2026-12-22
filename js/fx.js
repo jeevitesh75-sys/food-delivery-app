@@ -1,6 +1,6 @@
 /* ============================================================
    ELURU FOODS — Motion layer (load in <head>, no defer)
-   1. Doomsday intro (once per app open / session)
+   1. Eluru Foods intro (once per app open / session)
    2. Smooth page wipe between pages
    3. Scroll-reveal for cards + tap feedback + add-to-cart fly
    ============================================================ */
@@ -18,21 +18,32 @@
 
   var splashActive = false;
 
-  /* ───────────── 1. DOOMSDAY INTRO ───────────── */
+  /* ───────────── 1. ELURU FOODS INTRO ───────────── */
   function playSplash() {
     splashActive = true;
     var el = document.createElement("div");
     el.id = "fx-splash";
     el.setAttribute("aria-hidden", "true");
+    var letters = "ELURU FOODS".split("").map(function (c, i) {
+      return c === " " ? '<span class="gap"></span>' : '<span style="--i:' + i + '">' + c + "</span>";
+    }).join("");
     el.innerHTML =
-      '<img class="fxs-poster" src="/assets/doomsday.jpg" alt="">' +
-      '<div class="fxs-fog fxs-fog1"></div><div class="fxs-fog fxs-fog2"></div>' +
+      '<div class="fxs-rays"></div>' +
       '<canvas class="fxs-fx"></canvas>' +
-      '<div class="fxs-beam"></div><div class="fxs-scan"></div><div class="fxs-vig"></div>' +
-      '<div class="fxs-flash"></div>' +
-      '<div class="fxs-brand">Eluru Foods</div>' +
+      '<div class="fxs-stage">' +
+        '<div class="fxs-halo"></div>' +
+        '<div class="fxs-orbit"><span>🍔</span><span>🍕</span><span>🍛</span><span>🍟</span></div>' +
+        '<svg class="fxs-logo" viewBox="0 0 120 120" aria-hidden="true">' +
+          '<circle cx="60" cy="60" r="57" fill="#fff"/>' +
+          '<circle class="fxs-ring" cx="60" cy="60" r="42" fill="none" stroke="#bfe6cf" stroke-width="5"/>' +
+          '<g transform="translate(60 60) scale(.62) translate(-300 -188)">' +
+            '<path class="fxs-cut" d="M255 138v100M243 138v40a12 12 0 0 0 24 0v-40M340 138c-19 12-28 31-28 52h28v48" fill="none" stroke="#249B55" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</g>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="fxs-name" aria-label="Eluru Foods">' + letters + '</div>' +
       '<div class="fxs-tag">Fresh · Fast · Fearless</div>' +
-      '<div class="fxs-title"><span>12.18.26</span><span>is</span><b>Doomsday</b></div>' +
+      '<div class="fxs-flash"></div>' +
       '<div class="fxs-skip">Tap to skip</div>';
     root.appendChild(el);
 
@@ -51,8 +62,8 @@
         p.y -= p.vy; p.p += 0.03; p.x += p.vx + Math.sin(p.p) * 0.3 * dpr;
         if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283);
-        ctx.fillStyle = "rgba(110,255,165," + (p.a * (0.5 + 0.5 * Math.sin(p.p * 2))) + ")";
-        ctx.shadowColor = "rgba(80,255,150,0.9)"; ctx.shadowBlur = 8 * dpr;
+        ctx.fillStyle = "rgba(255,244,200," + (p.a * (0.5 + 0.5 * Math.sin(p.p * 2))) + ")";
+        ctx.shadowColor = "rgba(255,255,255,0.9)"; ctx.shadowBlur = 8 * dpr;
         ctx.fill();
       }
       raf = requestAnimationFrame(tick);
@@ -81,9 +92,7 @@
     }
 
     el.addEventListener("click", finish);
-    var total = reduce ? 900 : 4000;
-    later(function () { el.classList.add("fxs-glitch"); }, 1050);
-    later(function () { el.classList.remove("fxs-glitch"); }, 1400);
+    var total = reduce ? 900 : 3300;
     later(finish, total);
     window.addEventListener("resize", size);
   }

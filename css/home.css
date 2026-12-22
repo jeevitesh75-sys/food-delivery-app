@@ -516,7 +516,7 @@ html, body { overflow-x: clip; }
 .hero .banner-track { padding: 2px 0 14px; gap: 0; }
 
 .hero .banner {
-  flex: 0 0 100%; min-height: 205px; padding: 6px 18px 12px; border-radius: 0; box-shadow: none; overflow: visible;
+  flex: 0 0 100%; min-height: 205px; padding: 6px 18px 12px; border-radius: 0; box-shadow: none; overflow: hidden;
   background: transparent; display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
   scroll-snap-align: start;
 }
