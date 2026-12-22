@@ -6,10 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#249B55">
 <script src="/js/theme.js"></script>
 <script src="/js/image-fallback.js"></script>
+<link rel="stylesheet" href="/css/fx.css">
+<script src="/js/fx.js"></script>
+<script src="/js/veg.js"></script>
 </head>
 
 <body>
@@ -20,54 +24,65 @@
   <h2>Eluru Foods</h2>
 </div>
 
-<!-- ── HEADER ── -->
-<div class="header">
-  <div class="header-brand">
-    Eluru Foods
-    <span>Delivered With Care</span>
+<!-- ── HEADER (location + search + veg mode) ── -->
+<header class="hdr" id="hdr">
+  <div class="hdr-loc">
+    <button class="loc-btn" id="locationBar" type="button" aria-label="Change delivery location">
+      <svg class="icon loc-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span class="loc-copy">
+        <span class="loc-title"><b id="locationTitle">Select location</b>
+          <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+        <span class="loc-sub" id="locationAddress">Tap to choose where to deliver</span>
+      </span>
+    </button>
+    <a class="hdr-avatar" href="tracking.html" aria-label="My orders">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+    </a>
+    <a class="hdr-avatar" href="profile.html" aria-label="Profile">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+    </a>
   </div>
-  <a class="header-icon-btn" href="profile.html" title="Profile">
-    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
-  </a>
-</div>
-
-<div id="home-content">
-
-  <!-- ── LOCATION BAR ── -->
-  <div class="location-bar" id="locationBar" role="button" tabindex="0" aria-label="Change delivery address">
-    <div class="location-pin">
-      <svg class="icon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-    </div>
-    <div class="location-copy">
-      <div class="location-eyebrow" id="locationType">HOME</div>
-      <div class="location-address" id="locationAddress">Select delivery address</div>
-    </div>
-    <div class="location-chev">
-      <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-    </div>
-  </div>
-
-  <!-- ── C. SEARCH ── -->
-  <div class="search-box">
-    <div class="search-shell">
+  <div class="hdr-search">
+    <label class="search-pill">
       <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-      <input type="text" placeholder="Search restaurants, dishes and cuisines..." id="search" autocomplete="off">
-      <button class="search-action" id="voiceBtn" type="button" aria-label="Voice search" title="Voice search">
+      <span class="ph-wrap"><span class="ph" id="phRot">Search "biryani"</span></span>
+      <input type="text" id="search" autocomplete="off" aria-label="Search restaurants, dishes and cuisines">
+      <button class="mic-btn" id="voiceBtn" type="button" aria-label="Voice search" title="Voice search">
         <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>
       </button>
-      <button class="search-action" id="filterBtn" type="button" aria-label="Filters" title="Filters">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
-      </button>
-    </div>
+    </label>
+    <button class="veg-toggle" id="vegToggle" type="button" role="switch" aria-checked="false" aria-label="Veg mode">
+      <span class="veg-lbl">VEG<br>MODE</span><span class="veg-sw"><i></i></span>
+    </button>
   </div>
+</header>
 
-  <!-- ── D. CATEGORY NAV ── -->
-  <div class="cat-row" id="catRow"></div>
-
+<div class="hero" id="hero">
+  <div class="hero-glow"></div>
   <!-- ── E. PROMOTIONAL CAROUSEL ── -->
   <div class="banner-wrap" id="bannerWrap" style="display:none;">
     <div class="banner-track" id="bannerTrack"></div>
     <div class="banner-dots" id="bannerDots"></div>
+  </div>
+</div>
+
+<div class="info-strip" id="infoStrip">
+  <span class="is-ic">🛵</span>
+  <span>Fresh food from Eluru's favourite kitchens, delivered with care.</span>
+</div>
+
+<div id="home-content">
+
+<!-- ── D. CATEGORY NAV ── -->
+  <div class="cat-row" id="catRow"></div>
+
+  <!-- filter chips -->
+  <div class="chip-row" id="chipRow">
+    <button type="button" class="fchip" data-f="open">Open now</button>
+    <button type="button" class="fchip" data-f="rating">Rating 4.0+</button>
+    <button type="button" class="fchip" data-f="fast">Fast delivery</button>
+    <button type="button" class="fchip" data-f="offers">Offers</button>
+    <button type="button" class="fchip" data-f="pure">Pure Veg</button>
   </div>
 
   <!-- ── F. RECOMMENDED ── -->
@@ -95,6 +110,7 @@
   <div class="discover-grid" id="discoverGrid" style="display:none;"></div>
 
   <!-- ── RESTAURANT LIST (search / category results) ── -->
+  <div class="deliv-head" id="delivHead" style="display:none;"><i></i><span id="delivCount"></span><i></i></div>
   <div id="restaurantList" class="restaurants"></div>
 
   <!-- ── I. FLOATING OFFER (only shown when real promo data exists) ── -->
@@ -104,6 +120,30 @@
     <button type="button" id="promoClose" aria-label="Dismiss offer">✕</button>
   </div>
 
+</div>
+
+<!-- ── LOCATION SHEET ── -->
+<div class="sheet-back" id="locBack"></div>
+<section class="sheet" id="locSheet" aria-hidden="true" role="dialog" aria-label="Select delivery location">
+  <div class="sheet-grip"></div>
+  <div class="sheet-head"><h3>Select delivery location</h3><button type="button" class="sheet-x" id="locClose" aria-label="Close">✕</button></div>
+  <button type="button" class="loc-current" id="locGps">
+    <span class="lc-ic"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>
+    <span class="lc-tx"><b>Use current location</b><small id="locGpsSub">Using GPS</small></span>
+  </button>
+  <div class="sheet-sub">Saved addresses</div>
+  <div class="loc-list" id="locList"></div>
+  <a class="loc-add" href="profile.html#addressList">+ Add new address</a>
+</section>
+
+<!-- ── VEG MODE POPUP ── -->
+<div class="modal-back" id="vegBack"></div>
+<div class="veg-modal" id="vegModal" aria-hidden="true" role="dialog" aria-label="Veg mode">
+  <h3>See veg dishes from</h3>
+  <label class="vm-opt"><input type="radio" name="vegScope" value="all" checked><i></i><span>All restaurants</span></label>
+  <label class="vm-opt"><input type="radio" name="vegScope" value="pure"><i></i><span>Pure Veg restaurants only</span></label>
+  <button type="button" class="vm-apply" id="vegApply">Apply</button>
+  <a class="vm-more" href="profile.html">More settings</a>
 </div>
 
 <div id="toast-container"></div>
@@ -212,26 +252,106 @@ onAuthStateChanged(auth, async (user) => {
   userLat = userData.lat || null;
   userLng = userData.lng || null;
 
-  // ── B. Location bar ──
-  const savedAddress = (userData.addresses && userData.addresses[userData.defaultAddress || 0]) || null;
-  const primaryAddress = savedAddress ? savedAddress.address : (userData.address || "");
+  // ── B. Location (header pill + bottom sheet) ──
+  const savedList = Array.isArray(userData.addresses) ? userData.addresses : [];
+  let primaryAddress = (savedList[userData.defaultAddress || 0] || {}).address || userData.address || "";
+  let locTitleOverride = "";
+  try {
+    const s = JSON.parse(localStorage.getItem("eluruLoc") || "null");
+    if (s && s.address) {
+      primaryAddress = s.address; locTitleOverride = s.title || "";
+      if (s.lat && s.lng) { userLat = s.lat; userLng = s.lng; }
+    }
+  } catch {}
 
+  function splitAddr(a) {
+    const parts = String(a || "").split(",").map(x => x.trim()).filter(Boolean);
+    return { title: parts[0] || "Select location", sub: parts.slice(1).join(", ") || "Tap to change delivery location" };
+  }
   function paintLocation() {
-    const typeEl = document.getElementById("locationType");
-    const addrEl = document.getElementById("locationAddress");
-    if (!addrEl) return;
-    const label = primaryAddress ? "Home" : "Set delivery address";
-    if (typeEl) typeEl.innerText = label;
-    addrEl.innerText = primaryAddress || "Tap to select or add an address";
+    const tEl = document.getElementById("locationTitle");
+    const aEl = document.getElementById("locationAddress");
+    if (!aEl || !tEl) return;
+    if (!primaryAddress) { tEl.textContent = "Select location"; aEl.textContent = "Tap to choose where to deliver"; return; }
+    const sp = splitAddr(primaryAddress);
+    tEl.textContent = locTitleOverride || sp.title;
+    aEl.textContent = locTitleOverride ? primaryAddress : sp.sub;
   }
   paintLocation();
 
-  document.getElementById("locationBar")?.addEventListener("click", () => {
-    location.href = "profile.html#addressList";
+  const locSheet = document.getElementById("locSheet");
+  const locBack  = document.getElementById("locBack");
+  function openSheet(on) {
+    locSheet.classList.toggle("open", on); locBack.classList.toggle("open", on);
+    locSheet.setAttribute("aria-hidden", String(!on));
+    document.body.classList.toggle("no-scroll", on);
+  }
+  function chooseLocation(addr, lat, lng, title) {
+    primaryAddress = addr; locTitleOverride = title || "";
+    if (lat && lng) { userLat = lat; userLng = lng; }
+    try { localStorage.setItem("eluruLoc", JSON.stringify({ address: addr, lat, lng, title: title || "" })); } catch {}
+    paintLocation(); renderLocList(); paintRows(); applyFilters();
+    const pill = document.querySelector(".loc-btn"); pill?.classList.remove("loc-flash"); void pill?.offsetWidth; pill?.classList.add("loc-flash");
+    setTimeout(() => openSheet(false), 220);
+  }
+  function renderLocList() {
+    const list = document.getElementById("locList");
+    if (!savedList.length) { list.innerHTML = '<div class="loc-empty">No saved addresses yet.</div>'; return; }
+    list.innerHTML = savedList.map((a, i) => {
+      const sp = splitAddr(a.address);
+      return `<button type="button" class="loc-item${a.address === primaryAddress ? " on" : ""}" data-i="${i}" style="--i:${i}">
+        <span class="li-ic"><svg class="icon" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>
+        <span class="li-tx"><b>${sp.title}</b><small>${sp.sub}</small></span>
+        <span class="li-radio"></span></button>`;
+    }).join("");
+  }
+  renderLocList();
+  document.getElementById("locList").addEventListener("click", (e) => {
+    const b = e.target.closest(".loc-item"); if (!b) return;
+    const a = savedList[Number(b.dataset.i)]; if (!a) return;
+    chooseLocation(a.address, a.lat, a.lng, "");
   });
-  document.getElementById("locationBar")?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); location.href = "profile.html#addressList"; }
+  document.getElementById("locationBar")?.addEventListener("click", () => openSheet(true));
+  locBack.addEventListener("click", () => openSheet(false));
+  document.getElementById("locClose").addEventListener("click", () => openSheet(false));
+  document.getElementById("locGps").addEventListener("click", () => {
+    const sub = document.getElementById("locGpsSub");
+    if (!navigator.geolocation) { sub.textContent = "GPS not supported on this device"; return; }
+    sub.textContent = "Locating you…";
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const { latitude: lat, longitude: lng } = pos.coords;
+      let label = "Current location";
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
+        const j = await r.json();
+        if (j && j.display_name) label = j.display_name;
+      } catch {}
+      sub.textContent = "Using GPS";
+      chooseLocation(label, lat, lng, "Current location");
+    }, () => { sub.textContent = "Couldn't get location. Allow location access and try again."; }, { enableHighAccuracy: true, timeout: 12000 });
   });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { openSheet(false); vegClose(true); } });
+
+  // header collapses on scroll (location row slides away, search stays)
+  const hdr = document.getElementById("hdr");
+  let tick = false;
+  window.addEventListener("scroll", () => {
+    if (tick) return; tick = true;
+    requestAnimationFrame(() => { hdr.classList.toggle("compact", window.scrollY > 36); tick = false; });
+  }, { passive: true });
+
+  // rotating search hint
+  const phEl = document.getElementById("phRot"), searchEl = document.getElementById("search");
+  const HINTS = ["biryani", "pizza", "fried rice", "dosa", "burgers", "ice cream", "noodles", "chicken curry"];
+  let hi = 0;
+  function phSync() { phEl.parentElement.style.visibility = searchEl.value ? "hidden" : "visible"; }
+  setInterval(() => {
+    if (searchEl.value || document.hidden) return;
+    phEl.classList.add("out");
+    setTimeout(() => { hi = (hi + 1) % HINTS.length; phEl.textContent = `Search "${HINTS[hi]}"`; phEl.classList.remove("out"); phEl.classList.add("in");
+      requestAnimationFrame(() => requestAnimationFrame(() => phEl.classList.remove("in"))); }, 260);
+  }, 2600);
+  searchEl.addEventListener("input", phSync);
 
   function getDistance(lat1, lon1, lat2, lon2) {
     let R    = 6371;
@@ -294,18 +414,19 @@ onAuthStateChanged(auth, async (user) => {
         }))
       : PROMO_BANNERS;
 
-    bannerTrack.innerHTML = banners.map((b) => {
+    bannerTrack.innerHTML = banners.map((b, i) => {
       const img = `<img src="${imageUrl(b.image)}" alt="" loading="lazy"${IMG_ERROR}>`;
       const data = b.restaurantId ? ` data-restaurant="${b.restaurantId}"` : ` data-href="${b.href}"`;
       return `
-        <div class="banner"${data} role="button" tabindex="0">
-          ${img}
-          <div class="banner-content">
+        <div class="banner" data-i="${i}"${data} role="button" tabindex="0">
+          <div class="bn-text">
             <span class="banner-eyebrow">${b.offer || "Featured"}</span>
             <div class="banner-title">${b.title}</div>
             <div class="banner-sub">${b.desc || ""}</div>
             <span class="banner-cta">Order now <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
           </div>
+          <div class="bn-img">${img}</div>
+          <span class="bn-spark s1">✦</span><span class="bn-spark s2">✦</span>
         </div>`;
     }).join("");
 
@@ -330,9 +451,27 @@ onAuthStateChanged(auth, async (user) => {
     return best;
   }
 
+  const THEMES = [
+    { c: "#d6283c", d: "#a81529", soft: "#fde8ea" },
+    { c: "#7b2cbf", d: "#5a189a", soft: "#f1e5fb" },
+    { c: "#f08c1a", d: "#c96a05", soft: "#fff0dc" },
+  ];
+  const GREEN = { c: "#249B55", d: "#146B3A", soft: "#eaf6ee" };
+  let themeIndex = 0;
+  function setTheme(i) {
+    if (typeof i === "number") themeIndex = i;
+    const t = Veg.mode() !== "off" ? GREEN : THEMES[themeIndex % THEMES.length];
+    const r = document.documentElement.style;
+    r.setProperty("--th", t.c); r.setProperty("--th-d", t.d); r.setProperty("--th-soft", t.soft);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.c);
+  }
+  document.addEventListener("vegmode", () => setTheme());
+  setTheme(0);
+
   function syncBannerDots() {
     if (!bannerDots) return;
     const index = activeBannerIndex();
+    setTheme(index);
     bannerDots.querySelectorAll(".banner-dot").forEach((dot, i) =>
       dot.classList.toggle("active", i === index));
   }
@@ -393,16 +532,55 @@ onAuthStateChanged(auth, async (user) => {
     });
   }
 
-  const filterBtn = document.getElementById("filterBtn");
-  let openOnly = false;
-  let minRating = 0;
-  filterBtn?.addEventListener("click", () => {
-    const useOpen = window.confirm("Show only open restaurants?\n\nOK = open only · Cancel = include closed");
-    openOnly = useOpen;
-    const useRating = window.confirm("Show only restaurants rated 4.5 and above?");
-    minRating = useRating ? 4.5 : 0;
-    applyFilters();
+  // ── Filter chips ──
+  let openOnly = false, minRating = 0, fastOnly = false, offersOnly = false;
+  document.getElementById("chipRow")?.addEventListener("click", (e) => {
+    const c = e.target.closest(".fchip"); if (!c) return;
+    const on = !c.classList.contains("on"); c.classList.toggle("on", on);
+    const f = c.dataset.f;
+    if (f === "open") openOnly = on;
+    if (f === "rating") minRating = on ? 4.0 : 0;
+    if (f === "fast") fastOnly = on;
+    if (f === "offers") offersOnly = on;
+    if (f === "pure") { Veg.set(on ? "pure" : "off"); syncVegUI(); }
+    applyFilters(); paintRows();
   });
+
+  // ── Veg mode (toggle + popup) ──
+  const vegToggle = document.getElementById("vegToggle");
+  const vegModal = document.getElementById("vegModal"), vegBack = document.getElementById("vegBack");
+  function syncVegUI() {
+    const m = Veg.mode();
+    vegToggle.classList.toggle("on", m !== "off");
+    vegToggle.setAttribute("aria-checked", String(m !== "off"));
+    document.body.classList.toggle("veg-on", m !== "off");
+    document.querySelector('.fchip[data-f="pure"]')?.classList.toggle("on", m === "pure");
+    const r = vegModal.querySelector(`input[value="${m === "pure" ? "pure" : "all"}"]`); if (r) r.checked = true;
+  }
+  function vegOpen() { vegModal.classList.add("open"); vegBack.classList.add("open"); vegModal.setAttribute("aria-hidden", "false"); vegToggle.classList.add("on"); }
+  function vegClose(revert) {
+    vegModal.classList.remove("open"); vegBack.classList.remove("open"); vegModal.setAttribute("aria-hidden", "true");
+    if (revert) syncVegUI();
+  }
+  window.vegClose = vegClose;
+  vegToggle.addEventListener("click", () => {
+    if (Veg.mode() === "off") vegOpen();
+    else { Veg.set("off"); syncVegUI(); applyFilters(); paintRows(); }
+  });
+  vegBack.addEventListener("click", () => vegClose(true));
+  document.getElementById("vegApply").addEventListener("click", () => {
+    const v = vegModal.querySelector('input[name="vegScope"]:checked')?.value || "all";
+    Veg.set(v); vegClose(false); syncVegUI(); applyFilters(); paintRows();
+    vegToggle.classList.remove("burst"); void vegToggle.offsetWidth; vegToggle.classList.add("burst");
+  });
+  syncVegUI();
+
+  function vegOk(res) {
+    const m = Veg.mode(); if (m === "off") return true;
+    const foods = menuMap[res.id] || [];
+    if (m === "pure") return Veg.isPureVegRes(res, foods);
+    return !foods.length || foods.some((n) => Veg.isVegItem({ name: n }));
+  }
 
   // ── F. Horizontal restaurant cards ──
   function resCardMarkup(res, index) {
@@ -426,6 +604,7 @@ onAuthStateChanged(auth, async (user) => {
             <span class="res-cuisine">${dist ? dist + " · " : ""}${res.cuisine || "Multi-cuisine"}</span>
           </div>
           ${offer ? `<div class="res-offer">${offer}</div>` : ""}
+          ${Veg.isPureVegRes(res, menuMap[res.id]) ? `<div class="pure-badge">🌿 Pure Veg</div>` : ""}
         </div>
       </div>`;
   }
@@ -445,8 +624,8 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   function paintRows() {
-    const openList = allRestaurants.filter((r) => r.isOpen !== false);
-    const rated = [...allRestaurants].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    const openList = allRestaurants.filter((r) => r.isOpen !== false && vegOk(r));
+    const rated = allRestaurants.filter(vegOk).sort((a, b) => (b.rating || 0) - (a.rating || 0));
 
     const recommendedRow = document.getElementById("recommendedRow");
     const popularRow = document.getElementById("popularRow");
@@ -570,12 +749,20 @@ onAuthStateChanged(auth, async (user) => {
     }
     if (openOnly) filtered = filtered.filter((r) => r.isOpen !== false);
     if (minRating) filtered = filtered.filter((r) => Number(r.rating || 0) >= minRating);
+    if (fastOnly) filtered = filtered.filter((r) => deliveryMinutes(r) <= 25);
+    if (offersOnly) filtered = filtered.filter((r) => r.promoTitle || r.offer);
+    filtered = filtered.filter(vegOk);
 
     render(filtered);
   }
 
   function render(list) {
     container.innerHTML = "";
+    const dh = document.getElementById("delivHead");
+    if (dh) {
+      dh.style.display = list && list.length ? "flex" : "none";
+      document.getElementById("delivCount").textContent = `${list ? list.length : 0} RESTAURANT${list && list.length === 1 ? "" : "S"} DELIVERING TO YOU`;
+    }
     if (!list || list.length === 0) {
       container.innerHTML = `
         <div class="empty-state" style="grid-column:1/-1;">
@@ -597,21 +784,40 @@ onAuthStateChanged(auth, async (user) => {
       card.className = `card${!isOpen ? ' closed' : ''}`;
 
       if (isOpen) {
-        card.addEventListener('click', () => openRes(res.id));
+        card.addEventListener('click', (ev) => { if (ev.target.closest('.fav-btn')) return; openRes(res.id); });
       }
+      const mins = deliveryMinutes(res);
+      let favs = []; try { favs = JSON.parse(localStorage.getItem("favRes") || "[]"); } catch {}
+      const faved = favs.includes(res.id);
 
       card.innerHTML = `
-        <img src="${imageUrl(res.image || 'photo-1504674900247-0877df9cc836')}"
-             alt="${res.name}" loading="lazy"${IMG_ERROR}>
+        <div class="card-img">
+          <img src="${imageUrl(res.image || 'photo-1504674900247-0877df9cc836')}"
+               alt="${res.name}" loading="lazy"${IMG_ERROR}>
+          <button type="button" class="fav-btn${faved ? ' on' : ''}" aria-label="Save restaurant">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+          </button>
+        </div>
         <div class="card-content">
-          <div class="restaurant-name">${res.name}</div>
+          <div class="card-row">
+            <div class="restaurant-name">${res.name}</div>
+            <span class="rate-chip">${res.rating || '4.2'} ★</span>
+          </div>
           <div class="card-meta">
-            <span class="card-rating"><svg class="icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2l-5-4.9 6.9-1L12 2Z"/></svg>${res.rating || '4.2'}</span>
+            <span class="distance"><svg class="icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${mins}-${mins + 5} mins</span>
             <span class="distance"><svg class="icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>${dist}</span>
-            <span class="card-badge">${isOpen ? 'Open' : 'Closed'}</span>
           </div>
           ${res.cuisine ? `<div class="distance" style="margin-top:4px;">${res.cuisine}</div>` : ''}
+          ${Veg.isPureVegRes(res, menuMap[res.id]) ? `<div class="pure-badge">🌿 Pure Veg</div>` : ''}
         </div>`;
+      card.querySelector('.fav-btn').addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        let f = []; try { f = JSON.parse(localStorage.getItem("favRes") || "[]"); } catch {}
+        const on = !f.includes(res.id);
+        f = on ? [...f, res.id] : f.filter((x) => x !== res.id);
+        try { localStorage.setItem("favRes", JSON.stringify(f)); } catch {}
+        ev.currentTarget.classList.toggle('on', on);
+      });
 
       container.appendChild(card);
     });

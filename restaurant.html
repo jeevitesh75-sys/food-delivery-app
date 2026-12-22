@@ -49,6 +49,14 @@ body { padding-bottom: 200px; }
 </style>
 <link rel="stylesheet" href="/css/hero-drop.css">
 <script src="/js/hero-drop.js" defer></script>
+<link rel="stylesheet" href="/css/fx.css">
+<script src="/js/fx.js"></script>
+<script src="/js/veg.js"></script>
+<style>
+.veg-dot{display:inline-block;width:13px;height:13px;border:1.5px solid;border-radius:3px;margin-right:7px;vertical-align:-1px;position:relative}
+.veg-dot::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:currentColor}
+.veg-dot.v{color:#1ba24c}.veg-dot.nv{color:#d92c2c}
+</style>
 </head>
 
 <body>
@@ -191,6 +199,8 @@ onAuthStateChanged(auth, async (user) => {
     snapshot.forEach((docSnap) => {
       const food = docSnap.data();
       if (food.enabled === false) return;
+      const isVeg = window.Veg ? Veg.isVegItem(food) : true;
+      if (window.Veg && Veg.mode() !== "off" && !isVeg) return;
       count++;
 
       const finalPrice = Number(food.price || 0) + Number(foodMarkup || 0);
@@ -214,7 +224,7 @@ onAuthStateChanged(auth, async (user) => {
           <img class="food-image" loading="lazy"
                src="${imgSrc}" alt="${food.name}">
           <div class="food-info">
-            <div class="food-name">${food.name}</div>
+            <div class="food-name"><span class="veg-dot ${isVeg ? 'v' : 'nv'}" title="${isVeg ? 'Veg' : 'Non-veg'}"></span>${food.name}</div>
             ${food.description ? `<div class="food-desc">${food.description}</div>` : ''}
             <div class="food-price">₹${finalPrice}</div>
             ${qtyControls}

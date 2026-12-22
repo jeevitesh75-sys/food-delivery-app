@@ -61,6 +61,7 @@ async function loadRestaurants() {
         <input id="fname-${restId}" placeholder="Food name">
         <input id="fprice-${restId}" placeholder="Price" type="number">
         <input id="fimg-${restId}" placeholder="Image URL">
+        <select id="fveg-${restId}" title="Veg or Non-veg"><option value="veg">🟢 Veg</option><option value="nonveg">🔴 Non-veg</option></select>
         <button onclick="window.addFood('${restId}')">Add</button>
       </div>
       <div class="scan-row" style="margin:6px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -151,11 +152,12 @@ window.addFood = async (restId) => {
   const name = document.getElementById(`fname-${restId}`).value.trim();
   const price = document.getElementById(`fprice-${restId}`).value.trim();
   const image = document.getElementById(`fimg-${restId}`).value.trim();
+  const veg = (document.getElementById(`fveg-${restId}`)?.value || "veg") === "veg";
 
   if (!name || !price) { alert("Enter food name and price"); return; }
 
   await addDoc(collection(db, "menu"), {
-    name, price: Number(price), image, restaurantId: restId, enabled: true
+    name, price: Number(price), image, veg, restaurantId: restId, enabled: true
   });
 
   document.getElementById(`fname-${restId}`).value = "";

@@ -22,9 +22,90 @@ body { padding-bottom: 110px; }
 .empty-orders p { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
 .empty-orders small { font-size: 12.5px; color: var(--ink-faint); }
 .empty-orders a { display: inline-block; margin-top: 22px; padding: 12px 28px; background: var(--ink); color: #fff; border-radius: 30px; font-weight: 700; font-size: 13px; text-decoration: none; }
+
+/* ── Orders v2 ── */
+body { padding-bottom: 120px; background: #f6f8f7; }
+html.dark body { background: var(--paper); }
+.sec-label span { color: var(--ink-soft); }
+#orderList { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+.order-item {
+  position: relative; margin: 0 !important; padding: 16px 16px 14px 18px !important; border: 1px solid var(--glass-border) !important;
+  border-radius: 20px !important; background: var(--white) !important; box-shadow: 0 6px 20px rgba(16,40,24,0.06); overflow: hidden;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease; cursor: pointer;
+}
+.order-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c, #9aa59d); }
+.order-item:active { transform: scale(.98); }
+.order-item.active-order { border-color: var(--c, var(--green)) !important; background: var(--white) !important; box-shadow: 0 10px 28px rgba(16,40,24,0.13); }
+.oi-top { display: flex; align-items: center; gap: 12px; }
+.oi-ic { width: 44px; height: 44px; border-radius: 14px; background: var(--c-soft, #eef2ef); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.oi-main { flex: 1; min-width: 0; }
+.oi-name { font-size: 15.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oi-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+.oi-total { font-size: 17px; font-weight: 800; color: var(--ink); }
+.oi-bottom { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.st-chip { font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: var(--c-soft); color: var(--c-dark); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.st-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); animation: stDot 1.6s ease-in-out infinite; }
+@keyframes stDot { 50% { transform: scale(1.7); opacity: .45; } }
+.oi-bar { flex: 1; display: flex; gap: 4px; }
+.oi-bar i { flex: 1; height: 5px; border-radius: 3px; background: #e5eae7; overflow: hidden; position: relative; }
+.oi-bar i.on { background: var(--c); }
+.pay-btn {
+  display: flex !important; align-items: center; justify-content: center; margin-top: 14px; padding: 12px; border-radius: 14px;
+  background: var(--green); color: #fff !important; text-decoration: none !important; font-size: 14px; font-weight: 800;
+  box-shadow: 0 8px 20px rgba(36,155,85,.28);
+}
+.pay-btn:active { transform: scale(.97); }
+
+.s-await { --c:#f59e0b; --c-dark:#92400e; --c-soft:#fff4dc; }
+.s-pending { --c:#3b82f6; --c-dark:#1d4ed8; --c-soft:#e8f0fe; }
+.s-preparing { --c:#f97316; --c-dark:#c2410c; --c-soft:#ffeedd; }
+.s-ready { --c:#8b5cf6; --c-dark:#6d28d9; --c-soft:#f0eafe; }
+.s-out { --c:#249B55; --c-dark:#146B3A; --c-soft:#e3f6ea; }
+
+#orderBox { padding: 0 16px 16px; }
+.od-card { background: var(--white); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: 0 10px 30px rgba(16,40,24,.08); overflow: hidden; animation: odIn .6s cubic-bezier(.22,1,.36,1); }
+@keyframes odIn { from { opacity: 0; transform: translateY(18px); } }
+.od-hero { display: flex; align-items: center; gap: 14px; padding: 20px; background: linear-gradient(135deg, var(--c), var(--c-dark)); color: #fff; position: relative; overflow: hidden; }
+.od-hero::after { content: ""; position: absolute; right: -40px; top: -50px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.od-hero-ic { width: 52px; height: 52px; border-radius: 16px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; animation: icBob 2.4s ease-in-out infinite; }
+@keyframes icBob { 50% { transform: translateY(-4px); } }
+.od-hero-k { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; opacity: .8; font-weight: 700; }
+.od-hero-v { font-size: 21px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; }
+.od-hero-s { font-size: 12.5px; opacity: .9; margin-top: 3px; }
+
+.stepper { position: relative; display: flex; justify-content: space-between; padding: 24px 16px 6px; }
+.stepper .line { position: absolute; left: 38px; right: 38px; top: 42px; height: 4px; border-radius: 2px; background: #e5eae7; }
+.stepper .line b { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--c); transition: width 1.1s cubic-bezier(.22,1,.36,1) .2s; }
+.stp { position: relative; z-index: 1; width: 20%; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 10.5px; font-weight: 600; color: var(--ink-muted); line-height: 1.2; }
+.stp .nd { width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 3px solid #e5eae7; display: flex; align-items: center; justify-content: center; color: #aab3ad; transition: all .4s ease; }
+.stp .nd svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stp.done .nd { background: var(--c); border-color: var(--c); color: #fff; }
+.stp.done { color: var(--ink); }
+.stp.cur .nd { box-shadow: 0 0 0 0 var(--c); animation: ndPulse 1.8s ease-out infinite; }
+.stp.cur { color: var(--c-dark); font-weight: 800; }
+@keyframes ndPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+
+.od-sec { padding: 18px 20px 6px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); }
+.od-items { padding: 0 20px; }
+.od-it { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed #e3e8e5; font-size: 14px; font-weight: 600; color: var(--ink); }
+.od-it:last-child { border-bottom: none; }
+.od-qty { min-width: 30px; height: 26px; padding: 0 8px; border-radius: 8px; background: var(--c-soft); color: var(--c-dark); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.od-bill { display: flex; justify-content: space-between; align-items: center; margin: 12px 20px 4px; padding: 14px 16px; border-radius: 16px; background: #f3f6f4; font-weight: 700; color: var(--ink-soft); }
+.od-bill b { font-size: 20px; color: var(--ink); font-weight: 800; }
+.od-rider { display: flex; align-items: center; gap: 12px; margin: 14px 20px 0; padding: 14px; border-radius: 18px; border: 1px solid var(--glass-border); }
+.od-av { width: 46px; height: 46px; border-radius: 50%; background: var(--c-soft); color: var(--c-dark); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
+.od-rt { flex: 1; min-width: 0; } .od-rt b { display: block; font-size: 15px; } .od-rt small { color: var(--ink-muted); font-size: 12px; }
+.call-btn { width: 46px; height: 46px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(36,155,85,.3); }
+.call-btn:active { transform: scale(.9); }
+.od-wait { display: flex; align-items: center; gap: 10px; margin: 14px 20px 0; padding: 13px 16px; border-radius: 16px; background: #f3f6f4; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+.od-wait i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); animation: stDot 1.4s ease-in-out infinite; }
+#map { height: 230px; margin: 16px 20px 20px; border-radius: 18px; overflow: hidden; border: 1px solid var(--glass-border); box-shadow: 0 6px 18px rgba(16,40,24,.08); }
 </style>
 <link rel="stylesheet" href="/css/hero-drop.css">
 <script src="/js/hero-drop.js" defer></script>
+<link rel="stylesheet" href="/css/fx.css">
+<script src="/js/fx.js"></script>
+<script src="/js/veg.js"></script>
 </head>
 
 <body>
@@ -87,24 +168,34 @@ onAuthStateChanged(auth, (user) => {
 
       activeOrders++;
 
-      const badgeClass = {
-        "Pending":          "pending",
-        "Accepted":         "preparing",
-        "Ready":            "ready",
-        "Out for Delivery": "out"
-      }[data.status] || "";
+      const cls = {
+        "Awaiting Payment": "s-await",
+        "Pending":          "s-pending",
+        "Accepted":         "s-preparing",
+        "Ready":            "s-ready",
+        "Out for Delivery": "s-out"
+      }[data.status] || "s-pending";
+      const ORDER = ["Pending", "Accepted", "Ready", "Out for Delivery", "Delivered"];
+      const idx   = ORDER.indexOf(data.status);
+      const count = (data.items || []).reduce((n, i) => n + (Number(i.qty) || 1), 0);
 
       const div       = document.createElement("div");
-      div.className   = "order-item";
+      div.className   = "order-item " + cls;
 
       div.innerHTML = `
-        <div class="order-num">Order #${index + 1}</div>
-        <div class="order-meta">
-          <span class="order-total">₹${data.total}</span>
-          <span class="order-status-badge ${badgeClass}">${data.status}</span>
+        <div class="oi-top">
+          <div class="oi-ic">${data.status === "Out for Delivery" ? "🛵" : data.status === "Ready" ? "🛍️" : data.status === "Accepted" ? "👨‍🍳" : data.status === "Awaiting Payment" ? "💳" : "🍽️"}</div>
+          <div class="oi-main">
+            <div class="oi-name">${data.restaurantName || "Your order"}</div>
+            <div class="oi-sub">Order #${index + 1}${count ? " · " + count + " item" + (count > 1 ? "s" : "") : ""}</div>
+          </div>
+          <div class="oi-total">₹${data.total}</div>
         </div>
-        ${data.restaurantName ? `<div style="font-size:12px;color:var(--ink-muted);margin-top:5px;">${data.restaurantName}</div>` : ''}
-        ${data.status === "Awaiting Payment" ? `<a href="pay-return.html?o=${docSnap.id}" style="display:inline-block;margin-top:6px;font-size:13px;font-weight:700;">Complete payment &rarr;</a>` : ''}
+        <div class="oi-bottom">
+          <span class="st-chip">${data.status}</span>
+          <div class="oi-bar">${ORDER.map((_, k) => `<i class="${k <= idx ? "on" : ""}"></i>`).join("")}</div>
+        </div>
+        ${data.status === "Awaiting Payment" ? `<a class="pay-btn" href="pay-return.html?o=${docSnap.id}">Complete payment &rarr;</a>` : ''}
       `;
 
       div.onclick = () => showOrder(data, div);
@@ -131,43 +222,71 @@ onAuthStateChanged(auth, (user) => {
 
     const steps        = ["Pending", "Accepted", "Ready", "Out for Delivery", "Delivered"];
     const currentIndex = steps.indexOf(order.status);
+    const cls = { "Awaiting Payment": "s-await", "Pending": "s-pending", "Accepted": "s-preparing", "Ready": "s-ready", "Out for Delivery": "s-out" }[order.status] || "s-pending";
+    const HERO = {
+      "Awaiting Payment": ["💳", "Complete your payment to confirm this order"],
+      "Pending":          ["⏳", "Waiting for the restaurant to accept"],
+      "Accepted":         ["👨‍🍳", "The restaurant is preparing your food"],
+      "Ready":            ["🛍️", "Packed and waiting for pickup"],
+      "Out for Delivery": ["🛵", "Your food is on the way"]
+    }[order.status] || ["🍽️", ""];
+    const ICONS = [
+      '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      '<path d="M20 6 9 17l-5-5"/>',
+      '<path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+      '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-8h4"/>',
+      '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>'
+    ];
+    const pct = currentIndex <= 0 ? 0 : (currentIndex / (steps.length - 1)) * 100;
 
-    const stepsHTML = steps.map((step, i) => `
-      <div class="step ${i <= currentIndex ? 'done' : ''}">
-        <div class="circle ${i <= currentIndex ? 'active' : ''}"></div>
-        ${step}
-      </div>`).join("");
+    const stepsHTML = `
+      <div class="stepper">
+        <div class="line"><b data-w="${pct}"></b></div>
+        ${steps.map((step, i) => `
+          <div class="stp ${i <= currentIndex ? "done" : ""} ${i === currentIndex ? "cur" : ""}">
+            <div class="nd"><svg viewBox="0 0 24 24">${ICONS[i]}</svg></div>
+            <span>${step}</span>
+          </div>`).join("")}
+      </div>`;
 
-    const itemsHTML = order.items.map(i =>
-      `<div>${i.name} <span style="color:var(--ink-muted);">×${i.qty}</span></div>`
+    const itemsHTML = (order.items || []).map(i =>
+      `<div class="od-it"><span class="od-qty">×${i.qty}</span><span>${i.name}</span></div>`
     ).join("");
 
     const deliveryHTML = order.deliveryBoyName
-      ? `<div class="delivery-section">
-           <div class="delivery-title">Delivery Partner</div>
-           <div class="delivery-row"><b>Name:</b> ${order.deliveryBoyName}</div>
-           <div class="delivery-row"><b>Phone:</b> ${order.deliveryBoyPhone || "—"}</div>
-           <a href="tel:${order.deliveryBoyPhone || ''}" class="call-btn">
-             <svg class="icon" style="width:14px;height:14px;stroke:#fff;" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-             Call Delivery Partner
+      ? `<div class="od-sec">Delivery partner</div>
+         <div class="od-rider">
+           <div class="od-av">${String(order.deliveryBoyName).charAt(0).toUpperCase()}</div>
+           <div class="od-rt"><b>${order.deliveryBoyName}</b><small>${order.deliveryBoyPhone || "—"}</small></div>
+           <a href="tel:${order.deliveryBoyPhone || ''}" class="call-btn" aria-label="Call delivery partner">
+             <svg class="icon" style="width:20px;height:20px;stroke:#fff;" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
            </a>
          </div>`
-      : `<div class="waiting-text">Waiting for a delivery partner…</div>`;
+      : `<div class="od-wait"><i></i>Waiting for a delivery partner…</div>`;
 
     orderBox.innerHTML = `
-      <div class="sec-label" style="padding-top:8px;">
+      <div class="sec-label" style="padding-top:8px;padding-left:4px;padding-right:4px;">
         <span>Order Details</span>
       </div>
-      <div class="card" style="cursor:default;">
-        <div class="status-head">Status: ${order.status}</div>
+      <div class="od-card ${cls}">
+        <div class="od-hero">
+          <div class="od-hero-ic">${HERO[0]}</div>
+          <div>
+            <div class="od-hero-k">Order status</div>
+            <div class="od-hero-v">${order.status}</div>
+            <div class="od-hero-s">${HERO[1]}</div>
+          </div>
+        </div>
         ${stepsHTML}
-        <hr class="gold-hr">
-        <div class="track-items">${itemsHTML}</div>
-        <div class="track-total">Total: ₹${order.total}</div>
-        <hr class="gold-hr">
+        <div class="od-sec">Your items</div>
+        <div class="od-items">${itemsHTML}</div>
+        <div class="od-bill"><span>Total amount</span><b>₹${order.total}</b></div>
         ${deliveryHTML}
         <div id="map"></div>
       </div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const fill = orderBox.querySelector(".line b"); if (fill) fill.style.width = fill.dataset.w + "%";
+    }));
 
     setTimeout(() => {
       const mapDiv = document.getElementById("map");
