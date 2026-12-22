@@ -1,0 +1,65 @@
+/* ============================================================
+   ELURU FOODS — PC / laptop view (phones are not affected)
+   Loads last. Only applies on screens 1024px wide and up.
+   ============================================================ */
+@media (min-width: 1024px) {
+  html { background: #e8eee9; }
+  body {
+    max-width: 1180px !important; margin: 0 auto !important; min-height: 100vh;
+    background: var(--paper, #f6f8f7);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 24px 70px rgba(16,40,24,.12);
+  }
+
+  /* bottom nav + sticky action bars stay centred inside the page, not stretched across the screen */
+  .bottom-nav { left: 50% !important; right: auto !important; width: 560px; max-width: 560px !important; transform: translateX(-50%); margin: 0 !important; }
+  .cart-bar, .checkout-btn, .place-btn {
+    left: 50% !important; right: auto !important; width: 640px; max-width: calc(100% - 28px); transform: translateX(-50%);
+  }
+  .cart-bar:active, .checkout-btn:active, .place-btn:active { transform: translateX(-50%) scale(.98); }
+
+  /* ── HOME ── */
+  .hdr { padding-left: 32px; padding-right: 32px; }
+  .hero { padding-left: 16px; padding-right: 16px; }
+  .cat-row { padding-left: 32px; padding-right: 32px; flex-wrap: wrap; overflow: visible; gap: 18px 20px; justify-content: flex-start; }
+  .chip-row, .quick-row, .info-strip { padding-left: 32px; padding-right: 32px; }
+  .discover-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; padding-left: 32px; padding-right: 32px; }
+  .h-row { flex-wrap: wrap; overflow: visible; padding-left: 32px; padding-right: 32px; gap: 18px; }
+  .h-row .res-card, .restaurants .res-card { flex: 0 0 calc(33.333% - 12px); max-width: calc(33.333% - 12px); }
+  .restaurants { grid-template-columns: repeat(3, 1fr) !important; padding: 12px 32px; gap: 20px; }
+  .restaurants .res-card { max-width: none; flex: initial; }
+  .section-head-row { padding-left: 32px; padding-right: 32px; }
+  .res-card:hover, .card:hover, .discover-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(16,40,24,.14); }
+  .res-card, .card, .discover-card, .food-card { cursor: pointer; }
+  .banner-wrap { max-width: 1100px; margin-left: auto; margin-right: auto; }
+
+  /* location sheet + veg popup centred like dialogs */
+  .sheet { left: 50% !important; right: auto !important; width: 520px; max-width: 94vw; transform: translate(-50%, 105%); border-radius: 26px 26px 0 0; }
+  .sheet.open { transform: translate(-50%, 0); }
+  .veg-modal { max-width: 420px; }
+
+  /* ── RESTAURANT MENU ── */
+  #menuContainer { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 18px; padding: 0 32px; align-items: start; }
+  #menuContainer > * { min-width: 0; }
+  #menuContainer .menu-section-title, #menuContainer h2, #menuContainer h3, #menuContainer .section-title { grid-column: 1 / -1; }
+  #menuContainer .food-card { margin-left: 0; margin-right: 0; }
+  .res-hero { max-height: 340px; }
+  .res-hero-img { object-fit: cover; }
+
+  /* ── CART / CHECKOUT / ORDERS / PROFILE / DETAILS ── */
+  .cart-item, .order-item, #orderList, #orderBox, .box { max-width: 760px; margin-left: auto; margin-right: auto; }
+  #orderList { padding-left: 0; padding-right: 0; }
+  .login-container { max-width: 440px; }
+  .od-card { max-width: 760px; margin-left: auto; margin-right: auto; }
+
+  /* ── EXPLORE ── */
+  .explore-grid, .cuisine-grid, .dish-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-left: 32px; padding-right: 32px; }
+
+  /* keep photos sharp but not giant */
+  img { max-width: 100%; }
+}
+
+@media (min-width: 1500px) {
+  body { max-width: 1320px !important; }
+  .restaurants { grid-template-columns: repeat(4, 1fr) !important; }
+  .h-row .res-card { flex-basis: calc(25% - 14px); max-width: calc(25% - 14px); }
+}

@@ -42,7 +42,10 @@ module.exports = async function handler(req, res) {
       if (out.ok && st === "paid") { await P.finalize(orderId, out.data); return res.status(409).json({ error: "Already paid" }); }
       attempt++;
     }
-    if (!out.ok || !out.data.payUrl) return res.status(502).json({ error: (out.data && out.data.error) || "Could not create the payment" });
+    if (!out.ok || !out.data.payUrl) {
+      console.error("PayConfirm create failed:", out.status, JSON.stringify(out.data).slice(0, 200));
+      return res.status(502).json({ error: (out.data && out.data.error) || ("Could not create the payment. PayConfirm answered " + out.status + ". Check the PayConfirm app is running.") });
+    }
     await ref.update({ pcPaymentId: out.data.paymentId || "", payAttempt: attempt, payAmount: String(out.data.amount || total) });
     res.status(200).json({ payUrl: out.data.payUrl, amount: out.data.amount });
   } catch (e) {

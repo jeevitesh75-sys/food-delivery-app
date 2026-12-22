@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/css/fx.css">
 <script src="/js/fx.js"></script>
 <script src="/js/veg.js"></script>
+<link rel="stylesheet" href="/css/desktop.css">
 </head>
 
 <body>
@@ -281,7 +282,10 @@ onAuthStateChanged(auth, async (user) => {
 
   const locSheet = document.getElementById("locSheet");
   const locBack  = document.getElementById("locBack");
+  const pageBorn = Date.now();           // ignore ghost taps right after the page opens
   function openSheet(on) {
+    if (on && (Date.now() - pageBorn < 700)) return;
+    if (on && window.vegClose) window.vegClose(true);
     locSheet.classList.toggle("open", on); locBack.classList.toggle("open", on);
     locSheet.setAttribute("aria-hidden", String(!on));
     document.body.classList.toggle("no-scroll", on);
@@ -557,7 +561,10 @@ onAuthStateChanged(auth, async (user) => {
     document.querySelector('.fchip[data-f="pure"]')?.classList.toggle("on", m === "pure");
     const r = vegModal.querySelector(`input[value="${m === "pure" ? "pure" : "all"}"]`); if (r) r.checked = true;
   }
-  function vegOpen() { vegModal.classList.add("open"); vegBack.classList.add("open"); vegModal.setAttribute("aria-hidden", "false"); vegToggle.classList.add("on"); }
+  function vegOpen() {
+    if (Date.now() - pageBorn < 700) return;
+    openSheet(false);
+    vegModal.classList.add("open"); vegBack.classList.add("open"); vegModal.setAttribute("aria-hidden", "false"); vegToggle.classList.add("on"); }
   function vegClose(revert) {
     vegModal.classList.remove("open"); vegBack.classList.remove("open"); vegModal.setAttribute("aria-hidden", "true");
     if (revert) syncVegUI();
@@ -574,6 +581,10 @@ onAuthStateChanged(auth, async (user) => {
     vegToggle.classList.remove("burst"); void vegToggle.offsetWidth; vegToggle.classList.add("burst");
   });
   syncVegUI();
+  function closeAllPopups() { try { openSheet(false); vegClose(true); } catch (e) {} }
+  closeAllPopups();
+  window.addEventListener("pageshow", closeAllPopups);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) closeAllPopups(); });
 
   function vegOk(res) {
     const m = Veg.mode(); if (m === "off") return true;

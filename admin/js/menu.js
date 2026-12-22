@@ -351,7 +351,7 @@ async function autoFillImages(restId) {
     const snap = await getDocs(query(collection(db, "menu"), where("restaurantId", "==", restId)));
     const todo = snap.docs.filter(d => !String(d.data().image || "").trim()).map(d => ({ id: d.id, name: String(d.data().name || "") }));
     if (!todo.length) return alert("Every item in this menu already has an image.");
-    const found = []; let stopped = "";
+    const found = []; let stopped = "", noteLast = "";
     const wait = ms => new Promise(r => setTimeout(r, ms));
     for (let i = 0; i < todo.length && !stopped; i += 12) {
       const chunk = todo.slice(i, i + 12);
@@ -366,6 +366,7 @@ async function autoFillImages(restId) {
           j = await r.json().catch(() => ({}));
         } catch (e) { stopped = e.message; break; }
         if (r.ok) {
+          if (j.note) noteLast = j.note;
           chunk.forEach((x, k) => { const u = j.results && j.results[k] && j.results[k].url; if (u) found.push({ id: x.id, name: x.name, url: u }); });
           stopped = ""; break;
         }
@@ -376,7 +377,7 @@ async function autoFillImages(restId) {
       if (!stopped) await wait(8000);
     }
     scanSay("Found " + found.length + " of " + todo.length + " photos.");
-    if (!found.length) return alert(stopped ? "Auto-fill images: " + stopped : "No photos found.");
+    if (!found.length) return alert(stopped ? "Auto-fill images: " + stopped : "No photos found." + (noteLast ? " " + noteLast : ""));
     if (stopped) alert("Stopped early: " + stopped + ". You can save the " + found.length + " photos found so far, then tap Auto-fill again for the rest.");
     reviewImages(found);
   } catch (e) { scanSay("Auto-fill failed: " + e.message); alert("Auto-fill images: " + e.message); }

@@ -612,3 +612,7 @@ html, body { overflow-x: clip; }
 .res-card { border-color: color-mix(in srgb, var(--th) 14%, #e6ebe8); transition: border-color 0.7s var(--ease), transform 0.35s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s ease; }
 .discover-card::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(160deg, color-mix(in srgb, var(--th) 38%, transparent), transparent 55%); mix-blend-mode: multiply; transition: background 0.7s; }
 .info-strip { transition: background-color 0.7s; }
+
+/* closed popups can never show through */
+.sheet:not(.open), .veg-modal:not(.open) { visibility: hidden; transition: transform 0.5s cubic-bezier(0.22,1,0.36,1), opacity .25s ease, visibility 0s linear .5s; }
+.sheet.open, .veg-modal.open { visibility: visible; transition-delay: 0s; }
